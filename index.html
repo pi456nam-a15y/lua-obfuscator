@@ -1,257 +1,223 @@
-from flask import Flask
-from threading import Thread
-import discord
-from discord.ext import commands
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lua Obfuscator 8 ชั้น</title>
+<style>
+:root{
+  --bg:#0f1115;--surface:#171a21;--surface2:#1f232c;--border:#2b303b;
+  --text:#e8eaf0;--muted:#9aa3b2;--accent:#7c5cff;--accent2:#00d4b5;--danger:#ff6b6b;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f5f6fa;--surface:#ffffff;--surface2:#eef0f5;--border:#dde1ea;
+    --text:#1a1d24;--muted:#5b6274;--accent:#6c4cf0;--accent2:#00a894;
+    color-scheme: light;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115;--surface:#171a21;--surface2:#1f232c;--border:#2b303b;
+  --text:#e8eaf0;--muted:#9aa3b2;--accent:#7c5cff;--accent2:#00d4b5;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"Noto Sans Thai","Segoe UI",system-ui,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px}
+.label{font-size:13px;color:var(--muted);margin-bottom:8px;display:block}
+textarea{width:100%;min-height:160px;background:var(--surface2);color:var(--text);border:1px solid var(--border);
+  border-radius:10px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:13px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+input[type=file]{color:var(--muted);font-size:13px;max-width:100%}
+button{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:14px;
+  font-weight:600;cursor:pointer;transition:opacity .15s}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+button.accent2{background:var(--accent2);color:#06231f}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 4px;font-size:13px;color:var(--muted)}
+.stats b{color:var(--text)}
+.layerbar{display:flex;gap:4px;margin:10px 0}
+.layerbar span{flex:1;height:6px;border-radius:3px;background:var(--surface2);transition:background .2s}
+.layerbar span.on{background:var(--accent2)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:8px}
+.warn{color:var(--danger)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔒 Lua Obfuscator — เข้ารหัส 8 ชั้น</h1>
+  <p class="sub">อัปโหลดหรือวางโค้ด Lua ของคุณ ระบบจะเข้ารหัสข้อมูล 8 ชั้น (XOR, บวกค่าคงที่, สลับไบต์, หมุนอาร์เรย์, สลับนิบเบิล ฯลฯ) แล้วห่อด้วยตัวถอดรหัสเพียงชุดเดียว ทำให้ไฟล์ผลลัพธ์มีขนาดเล็กลงมาก (ใหญ่กว่าต้นฉบับประมาณ 1.3 เท่า + ส่วนหัวถอดรหัสคงที่ ~1.5 KB) รองรับโค้ดยาวได้เต็มรูปแบบ</p>
 
-# 1. สร้าง Web Server สั้นๆ ด้วย Flask
-app = Flask('')
+  <div class="card">
+    <label class="label">1) ใส่โค้ด Lua (วางโค้ด หรือเลือกไฟล์ .lua / .txt)</label>
+    <textarea id="input" placeholder="วางโค้ด Lua ของคุณที่นี่..."></textarea>
+    <div class="row">
+      <input type="file" id="file" accept=".lua,.txt">
+      <button class="secondary" id="clearBtn" type="button">ล้างข้อมูล</button>
+    </div>
+  </div>
 
-@app.route('/')
-def home():
-    return "Bot is running 24/7!"
+  <div class="card">
+    <label class="label">2) เข้ารหัส</label>
+    <div class="row">
+      <button id="runBtn" type="button">⚙️ เข้ารหัส 8 ชั้น</button>
+      <span id="status" style="font-size:13px;color:var(--muted)"></span>
+    </div>
+    <div class="layerbar" id="bars"></div>
+    <div class="stats" id="stats" style="display:none">
+      <span>ขนาดเดิม: <b id="szIn">-</b></span>
+      <span>ขนาดหลังเข้ารหัส: <b id="szOut">-</b></span>
+      <span>จำนวนชั้น: <b>8</b></span>
+    </div>
+  </div>
 
-def run_web():
-    app.run(host='0.0.0.0', port=8080)
+  <div class="card" id="outCard" style="display:none">
+    <label class="label">3) ผลลัพธ์ (โค้ดที่เข้ารหัสแล้ว)</label>
+    <textarea id="output" readonly></textarea>
+    <div class="row">
+      <input type="text" id="fname" class="secondary" style="flex:1;min-width:160px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:13px" value="obfuscated_lua">
+      <button class="accent2" id="dlBtn" type="button">⬇️ ดาวน์โหลดไฟล์</button>
+    </div>
+    <p class="note">ไฟล์จะถูกบันทึกเป็นนามสกุล <b>.txt</b> เนื่องจากข้อจำกัดของระบบดาวน์โหลดในหน้านี้ — หลังดาวน์โหลดแล้วให้เปลี่ยนนามสกุลเป็น <b>.lua</b> ก่อนนำไปใช้งาน (เนื้อหาข้างในเป็นโค้ด Lua ที่ใช้งานได้ปกติ)</p>
+  </div>
 
-def keep_alive():
-    t = Thread(target=run_web)
-    t.start()
+  <p class="note">หมายเหตุ: เครื่องมือนี้เข้ารหัส/บดบังโค้ด (obfuscate) เพื่อป้องกันการอ่านโค้ดต้นฉบับโดยง่าย ไม่ใช่การเข้ารหัสเพื่อความปลอดภัยระดับสูง และสคริปต์ที่ได้จะยังทำงานเหมือนเดิมทุกประการผ่าน <code>load()</code></p>
+  <footer>ประมวลผลทั้งหมดในเบราว์เซอร์ของคุณ ไม่มีการส่งโค้ดออกไปที่ใด</footer>
+</div>
 
-# 2. โค้ดบอท Discord
-TOKEN = 'import discord
-from discord.ext import commands
-from discord import app_commands
-from typing import Optional
-import asyncio
-import random
+<script>
+const $=id=>document.getElementById(id);
+const bars=$('bars');
+for(let i=0;i<8;i++){const s=document.createElement('span');bars.appendChild(s);}
 
-TOKEN = 'MTUxMzkxOTU4ODA1OTA1NDMxMQ.GzGfhF.NJcP90mjIrHb2PqHnRZjXZHFfo31WEeQTF9N2Q'
+$('file').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{$('input').value=r.result;};
+  r.readAsText(f,'utf-8');
+  const nm=f.name.replace(/\.[^.]+$/,'');
+  $('fname').value=nm+'_obfuscated';
+});
+$('clearBtn').addEventListener('click',()=>{$('input').value='';$('file').value='';$('outCard').style.display='none';$('stats').style.display='none';[...bars.children].forEach(s=>s.classList.remove('on'));$('status').textContent='';});
 
-class MyBot(commands.Bot):
-    def __init__(self):
-        intents = discord.Intents.default()
-        intents.message_content = True
-        super().__init__(command_prefix="!", intents=intents)
+function strToBytes(str){return new TextEncoder().encode(str);}
+function bytesToBase64(bytes){
+  let bin='';const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH){bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));}
+  return btoa(bin);
+}
+function rnd(max){return 1+Math.floor(Math.random()*max);}
+function xorArr(b,k){for(let i=0;i<b.length;i++)b[i]^=k;}
+function addArr(b,k){for(let i=0;i<b.length;i++)b[i]=(b[i]+k)&255;}
+function reverseArr(b){b.reverse();}
+function swapPairsArr(b){for(let i=0;i+1<b.length;i+=2){const t=b[i];b[i]=b[i+1];b[i+1]=t;}}
+function rotateLeftArr(b,k){const n=b.length;if(n===0)return b;const kk=((k%n)+n)%n;const out=new Uint8Array(n);for(let i=0;i<n;i++)out[i]=b[(i+kk)%n];return out;}
+function nibbleSwapArr(b){for(let i=0;i<b.length;i++){const v=b[i];b[i]=((v&0x0F)<<4)|((v>>4)&0x0F);}}
 
-bot = MyBot()
+function luaWrap(b64,keys){
+return 'local function _X(a,b) local r,p=0,1 while a>0 or b>0 do local da,db=a%2,b%2 if da~=db then r=r+p end a=(a-da)/2;b=(b-db)/2;p=p*2 end return r end\n'+
+"local function _D(a) local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/' a=a:gsub('[^'..b..'=]','') return (a:gsub('.',function(x) if x=='=' then return '' end local f=b:find(x,1,true)-1 local r='' for i=6,1,-1 do r=r..(f%2^i-f%2^(i-1)>0 and '1' or '0') end return r end):gsub('%d%d%d?%d?%d?%d?%d?%d?',function(x) if #x~=8 then return '' end local c=0 for i=1,8 do c=c+(x:sub(i,i)=='1' and 2^(8-i) or 0) end return string.char(c) end)) end\n"+
+'local _s=_D("'+b64+'")\n'+
+'local _n=#_s\n'+
+'local _t={}\n'+
+'for i=1,_n do _t[i]=_s:byte(i) end\n'+
+'for i=1,_n do _t[i]=_X(_t[i],'+keys.k8+') end\n'+
+'for i=1,_n do local v=_t[i] local lo=v%16 _t[i]=lo*16+(v-lo)/16 end\n'+
+'local _k6=('+keys.k6+')%_n\n'+
+'local _t2={}\n'+
+'for j=1,_n do _t2[j]=_t[((j-1-_k6)%_n)+1] end\n'+
+'_t=_t2\n'+
+'for i=1,_n-1,2 do local a=_t[i];_t[i]=_t[i+1];_t[i+1]=a end\n'+
+'for i=1,_n do _t[i]=_X(_t[i],'+keys.k4+') end\n'+
+'do local lo,hi=1,_n while lo<hi do local tmp=_t[lo];_t[lo]=_t[hi];_t[hi]=tmp;lo=lo+1;hi=hi-1 end end\n'+
+'for i=1,_n do _t[i]=(_t[i]-('+keys.k2+'))%256 end\n'+
+'for i=1,_n do _t[i]=_X(_t[i],'+keys.k1+') end\n'+
+'local _out={}\n'+
+'for i=1,_n do _out[i]=string.char(_t[i]) end\n'+
+'local _p=table.concat(_out)\n'+
+'local _run=load or loadstring\n'+
+'return _run(_p)()';
+}
 
-# --- ระบบปุ่มกดเข้าร่วมกิจกรรม ---
-class EventView(discord.ui.View):
-    def __init__(self, duration_seconds: int):
-        super().__init__(timeout=duration_seconds)
-        self.participants = set() # เก็บ ID ผู้เข้าร่วมกิจกรรม (ไม่ซ้ำ)
+async function obfuscate(code){
+  let bytes=strToBytes(code);
+  const keys={k1:rnd(255),k2:rnd(255),k4:rnd(255),k6:rnd(99999),k8:rnd(255)};
+  const names=['XOR ชั้น 1','บวกค่าคงที่','สลับลำดับไบต์','XOR ชั้น 2','สลับคู่ไบต์','หมุนตำแหน่งไบต์','สลับนิบเบิล','XOR ชั้น 3'];
+  const steps=[
+    ()=>xorArr(bytes,keys.k1),
+    ()=>addArr(bytes,keys.k2),
+    ()=>reverseArr(bytes),
+    ()=>xorArr(bytes,keys.k4),
+    ()=>swapPairsArr(bytes),
+    ()=>{bytes=rotateLeftArr(bytes,keys.k6);},
+    ()=>nibbleSwapArr(bytes),
+    ()=>xorArr(bytes,keys.k8),
+  ];
+  for(let i=0;i<8;i++){
+    steps[i]();
+    bars.children[i].classList.add('on');
+    $('status').textContent='ชั้นที่ '+(i+1)+'/8: '+names[i]+' ...';
+    await new Promise(r=>setTimeout(r,25));
+  }
+  const b64=bytesToBase64(bytes);
+  return luaWrap(b64,keys);
+}
 
-    @discord.ui.button(label="🎉 เข้าร่วมกิจกรรม (0)", style=discord.ButtonStyle.primary, custom_id="join_event_btn")
-    async def join_button(self, interaction: discord.Interaction, button: discord.ui.Button):
-        user_id = interaction.user.id
-        
-        # ถ้านับซ้ำ = ยกเลิก / ถ้ายังไม่เคย = เข้าร่วม
-        if user_id in self.participants:
-            self.participants.remove(user_id)
-            await interaction.response.send_message("❌ คุณได้ยกเลิกการเข้าร่วมกิจกรรมแล้ว", ephemeral=True)
-        else:
-            self.participants.add(user_id)
-            await interaction.response.send_message("✅ เข้าร่วมกิจกรรมเรียบร้อยแล้ว!", ephemeral=True)
-        
-        # อัปเดตตัวเลขจำนวนคนบนปุ่มกด
-        button.label = f"🎉 เข้าร่วมกิจกรรม ({len(self.participants)})"
-        await interaction.message.edit(view=self)
+$('runBtn').addEventListener('click',async()=>{
+  const code=$('input').value;
+  if(!code.trim()){$('status').textContent='กรุณาใส่โค้ดก่อน';$('status').className='warn';return;}
+  $('status').className='';
+  [...bars.children].forEach(s=>s.classList.remove('on'));
+  $('runBtn').disabled=true;
+  const inSize=new TextEncoder().encode(code).length;
+  const result=await obfuscate(code);
+  const outSize=new TextEncoder().encode(result).length;
+  $('output').value=result;
+  $('szIn').textContent=fmt(inSize);
+  $('szOut').textContent=fmt(outSize);
+  $('stats').style.display='flex';
+  $('outCard').style.display='block';
+  $('status').textContent='เข้ารหัสสำเร็จ ✓';
+  $('runBtn').disabled=false;
+});
 
+function fmt(n){
+  if(n<1024)return n+' B';
+  if(n<1024*1024)return (n/1024).toFixed(1)+' KB';
+  return (n/1024/1024).toFixed(2)+' MB';
+}
 
-@bot.event
-async def on_ready():
-    # บังคับซิงค์คำสั่ง Slash Command ทุกคำสั่งเข้าเซิร์ฟเวอร์ทันที
-    for guild in bot.guilds:
-        bot.tree.copy_global_to(guild=guild)
-        await bot.tree.sync(guild=guild)
-    print(f'บอท {bot.user} ออนไลน์พร้อมใช้งานทุกคำสั่งแล้ว!')
-
-
-# -------------------------------------------------------------
-# 1. คำสั่ง /send (ส่งข้อความธรรมดา)
-# -------------------------------------------------------------
-@bot.tree.command(name="send", description="ส่งข้อความธรรมดาไปยังห้องที่กำหนด")
-@app_commands.checks.has_permissions(manage_messages=True)
-@app_commands.describe(
-    channel="เลือกห้องที่ต้องการส่งข้อความไป",
-    message="พิมพ์ข้อความที่ต้องการส่ง"
-)
-async def send_message(interaction: discord.Interaction, channel: discord.TextChannel, message: str):
-    await channel.send(message)
-    await interaction.response.send_message(f"ส่งข้อความไปที่ {channel.mention} เรียบร้อยแล้ว!", ephemeral=True)
-
-
-# -------------------------------------------------------------
-# 2. คำสั่ง /sendembed (ส่งข้อความกรอบ Embed)
-# -------------------------------------------------------------
-@bot.tree.command(name="sendembed", description="ส่งข้อความแบบกรอบ (Embed) ไปยังห้องที่กำหนด")
-@app_commands.checks.has_permissions(manage_messages=True)
-@app_commands.describe(
-    channel="เลือกห้องที่ต้องการส่งข้อความไป",
-    title="หัวข้อหลักของกรอบ",
-    description="เนื้อหาข้อความภายในกรอบ",
-    image_url="ลิงก์รูปภาพใหญ่ด้านล่าง (เว้นว่างได้)",
-    color_hex="รหัสสี HEX เช่น #FF0000 (แดง), #00FF00 (เขียว), #5865F2 (ฟ้าDiscord)",
-    footer="ข้อความตัวเล็กๆ ด้านล่างสุด (เว้นว่างได้)"
-)
-async def send_embed(
-    interaction: discord.Interaction, 
-    channel: discord.TextChannel, 
-    title: str, 
-    description: str,
-    image_url: Optional[str] = None,
-    color_hex: Optional[str] = "#2B2D31",
-    footer: Optional[str] = None
-):
-    try:
-        color_int = int(color_hex.replace("#", ""), 16)
-    except ValueError:
-        color_int = 0x2B2D31
-
-    embed = discord.Embed(
-        title=title,
-        description=description,
-        color=discord.Color(color_int)
-    )
-    
-    if image_url:
-        embed.set_image(url=image_url)
-    if footer:
-        embed.set_footer(text=footer)
-
-    await channel.send(embed=embed)
-    await interaction.response.send_message(f"ส่ง Embed ไปที่ {channel.mention} เรียบร้อยแล้ว!", ephemeral=True)
-
-
-# -------------------------------------------------------------
-# 3. คำสั่ง /edit (แก้ไข Embed ที่เคยส่งไปแล้ว)
-# -------------------------------------------------------------
-@bot.tree.command(name="edit", description="แก้ไขข้อความ Embed ที่บอทเคยส่งไปแล้ว")
-@app_commands.checks.has_permissions(manage_messages=True)
-@app_commands.describe(
-    channel="เลือกห้องที่ข้อความนั้นอยู่",
-    message_id="ID ของข้อความที่ต้องการแก้ไข",
-    new_title="หัวข้อใหม่",
-    new_description="เนื้อหาใหม่"
-)
-async def edit_embed(
-    interaction: discord.Interaction,
-    channel: discord.TextChannel,
-    message_id: str,
-    new_title: str,
-    new_description: str
-):
-    try:
-        msg = await channel.fetch_message(int(message_id))
-        embed = msg.embeds[0]
-        embed.title = new_title
-        embed.description = new_description
-        await msg.edit(embed=embed)
-        await interaction.response.send_message("แก้ไขข้อความเรียบร้อยแล้ว!", ephemeral=True)
-    except Exception as e:
-        await interaction.response.send_message(f"เกิดข้อผิดพลาด: ตรวจสอบ Message ID หรือสิทธิ์ของบอทอีกครั้ง", ephemeral=True)
-
-
-# -------------------------------------------------------------
-# 4. คำสั่ง /event (สร้างกิจกรรมพร้อมระบบปุ่มและสุ่มผู้โชคดี)
-# -------------------------------------------------------------
-@bot.tree.command(name="event", description="สร้างกิจกรรมแจกรางวัล พร้อมระบบนับเวลาและปุ่มกดสุ่มแจก")
-@app_commands.checks.has_permissions(manage_messages=True)
-@app_commands.describe(
-    channel="เลือกห้องที่ต้องการส่งกิจกรรมไป",
-    title="ชื่อกิจกรรม / ของรางวัล",
-    description="รายละเอียดกิจกรรม",
-    minutes="ระยะเวลากิจกรรม (หน่วยเป็นนาที)",
-    winners="จำนวนผู้โชคดีที่จะสุ่ม (เช่น 1, 2, 3)",
-    image_url="ลิงก์รูปภาพแบนเนอร์กิจกรรม (เว้นว่างได้)",
-    color_hex="รหัสสีแถบกรอบ เช่น #5865F2"
-)
-async def create_event(
-    interaction: discord.Interaction,
-    channel: discord.TextChannel,
-    title: str,
-    description: str,
-    minutes: int,
-    winners: int = 1,
-    image_url: Optional[str] = None,
-    color_hex: Optional[str] = "#5865F2"
-):
-    try:
-        color_int = int(color_hex.replace("#", ""), 16)
-    except ValueError:
-        color_int = 0x5865F2
-
-    duration_seconds = minutes * 60
-
-    embed = discord.Embed(
-        title=f"🎁 กิจกรรม: {title}",
-        description=f"{description}\n\n⏱️ **ระยะเวลา:** {minutes} นาที\n🏆 **จำนวนรางวัล:** {winners} คน",
-        color=discord.Color(color_int)
-    )
-    
-    if image_url:
-        embed.set_image(url=image_url)
-    
-    embed.set_footer(text="กดปุ่มด้านล่างเพื่อเข้าร่วมกิจกรรม!")
-
-    view = EventView(duration_seconds=duration_seconds)
-
-    event_msg = await channel.send(embed=embed, view=view)
-    await interaction.response.send_message(f"สร้างกิจกรรมในห้อง {channel.mention} เรียบร้อยแล้ว!", ephemeral=True)
-
-    # นับเวลาถอยหลังตามที่กำหนด
-    await asyncio.sleep(duration_seconds)
-
-    # --- เมื่อหมดเวลา ---
-    for item in view.children:
-        item.disabled = True
-    
-    embed.set_footer(text="🔴 กิจกรรมนี้สิ้นสุดลงแล้ว")
-    await event_msg.edit(embed=embed, view=view)
-
-    participants_list = list(view.participants)
-    
-    if not participants_list:
-        await channel.send(f"📢 กิจกรรม **{title}** สิ้นสุดลงแล้ว! แต่ไม่มีผู้เข้าร่วมกิจกรรม 😢")
-    else:
-        actual_winners_count = min(winners, len(participants_list))
-        winner_ids = random.sample(participants_list, actual_winners_count)
-        
-        winner_mentions = [f"<@{user_id}>" for user_id in winner_ids]
-        winners_text = ", ".join(winner_mentions)
-
-        win_embed = discord.Embed(
-            title="🎉 ประกาศผลผู้โชคดี!",
-            description=f"ขอแสดงความยินดีกับ {winners_text}\nคุณได้รับรางวัลจากกิจกรรม **{title}** 🥳",
-            color=discord.Color.gold()
-        )
-        await channel.send(content=f"🎉 ยินดีด้วยครับ! {winners_text}", embed=win_embed)
-
-
-# --- ระบบจัดการข้อผิดพลาดเมื่อไม่มีสิทธิ์สั่งงาน ---
-@send_message.error
-@send_embed.error
-@edit_embed.error
-@create_event.error
-async def command_error(interaction: discord.Interaction, error: app_commands.AppCommandError):
-    if isinstance(error, app_commands.MissingPermissions):
-        await interaction.response.send_message("คุณไม่มีสิทธิ์ใช้งานคำสั่งนี้ (ต้องมีสิทธิ์ Manage Messages)", ephemeral=True)
-
-bot.run(TOKEN)
-'
-
-class MyBot(commands.Bot):
-    def __init__(self):
-        intents = discord.Intents.default()
-        intents.message_content = True
-        super().__init__(command_prefix="!", intents=intents)
-
-bot = MyBot()
-
-@bot.event
-async def on_ready():
-    print(f'บอท {bot.user} ออนไลน์แล้ว!')
-
-# เรียกให้ Web Server ทำงานก่อนรันบอท
-keep_alive()
-bot.run(TOKEN)
+$('dlBtn').addEventListener('click',async()=>{
+  const data=$('output').value;
+  if(!data){return;}
+  let name=($('fname').value||'obfuscated_lua').trim();
+  name=name.replace(/\.[^.]*$/,'');
+  const downloads=await (window.claude?.use ? window.claude.use('downloads') : Promise.resolve(null));
+  if(downloads){
+    try{
+      await downloads.save({filename:name+'.txt',data:data});
+      $('status').textContent='ดาวน์โหลดไฟล์แล้ว ✓';
+    }catch(err){
+      $('status').textContent='ไม่สามารถดาวน์โหลดได้: '+(err&&err.code||'unknown');
+    }
+  }else{
+    // fallback: open in new tab for manual save
+    const blob=new Blob([data],{type:'text/plain'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=name+'.txt';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+});
+</script>
+</body>
+</html>
