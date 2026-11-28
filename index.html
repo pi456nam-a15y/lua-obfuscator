@@ -1,9 +1,10 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lua Obfuscator 8 ชั้น</title>
+<title>Lua Obfuscator</title>
 <style>
 :root{
   --bg:#0f1115;--surface:#171a21;--surface2:#1f232c;--border:#2b303b;
@@ -45,18 +46,19 @@ button.secondary{background:var(--surface2);color:var(--text);border:1px solid v
 button.accent2{background:var(--accent2);color:#06231f}
 .stats{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 4px;font-size:13px;color:var(--muted)}
 .stats b{color:var(--text)}
-.layerbar{display:flex;gap:4px;margin:10px 0}
-.layerbar span{flex:1;height:6px;border-radius:3px;background:var(--surface2);transition:background .2s}
+.layerbar{display:flex;gap:3px;margin:10px 0;flex-wrap:wrap}
+.layerbar span{flex:1;min-width:14px;height:6px;border-radius:3px;background:var(--surface2);transition:background .2s}
 .layerbar span.on{background:var(--accent2)}
 .note{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:8px}
 .warn{color:var(--danger)}
+.ok{color:var(--accent2)}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🔒 Lua Obfuscator — เข้ารหัส 8 ชั้น</h1>
-  <p class="sub">อัปโหลดหรือวางโค้ด Lua ของคุณ ระบบจะเข้ารหัสข้อมูล 8 ชั้น (XOR, บวกค่าคงที่, สลับไบต์, หมุนอาร์เรย์, สลับนิบเบิล ฯลฯ) แล้วห่อด้วยตัวถอดรหัสเพียงชุดเดียว ทำให้ไฟล์ผลลัพธ์มีขนาดเล็กลงมาก (ใหญ่กว่าต้นฉบับประมาณ 1.3 เท่า + ส่วนหัวถอดรหัสคงที่ ~1.5 KB) รองรับโค้ดยาวได้เต็มรูปแบบ</p>
+  <h1>🔒 Lua Obfuscator — เข้ารหัส 12 ชั้น</h1>
+  <p class="sub">อัปโหลดหรือวางโค้ด Lua ของคุณ ระบบจะเข้ารหัสข้อมูล 12 ชั้น (XOR หลายรอบ, บวก/ลบค่าคงที่, สลับไบต์, หมุนอาร์เรย์, สลับนิบเบิล, หมุนบิตต่อไบต์, สตรีมคีย์แบบไล่ตำแหน่ง ฯลฯ) แล้วห่อด้วยตัวถอดรหัสที่สุ่มชื่อตัวแปร/ฟังก์ชันและแทรกโค้ดหลอกใหม่ทุกครั้งที่กดเข้ารหัส ทำให้แต่ละผลลัพธ์มีหน้าตาไม่ซ้ำกัน รองรับโค้ดยาวได้เต็มรูปแบบ</p>
 
   <div class="card">
     <label class="label">1) ใส่โค้ด Lua (วางโค้ด หรือเลือกไฟล์ .lua / .txt)</label>
@@ -70,14 +72,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
   <div class="card">
     <label class="label">2) เข้ารหัส</label>
     <div class="row">
-      <button id="runBtn" type="button">⚙️ เข้ารหัส 8 ชั้น</button>
+      <button id="runBtn" type="button">⚙️ เข้ารหัส 12 ชั้น</button>
       <span id="status" style="font-size:13px;color:var(--muted)"></span>
     </div>
     <div class="layerbar" id="bars"></div>
     <div class="stats" id="stats" style="display:none">
       <span>ขนาดเดิม: <b id="szIn">-</b></span>
       <span>ขนาดหลังเข้ารหัส: <b id="szOut">-</b></span>
-      <span>จำนวนชั้น: <b>8</b></span>
+      <span>จำนวนชั้น: <b>12</b></span>
     </div>
   </div>
 
@@ -85,10 +87,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
     <label class="label">3) ผลลัพธ์ (โค้ดที่เข้ารหัสแล้ว)</label>
     <textarea id="output" readonly></textarea>
     <div class="row">
+      <button class="accent2" id="copyBtn" type="button">📋 คัดลอกโค้ด</button>
       <input type="text" id="fname" class="secondary" style="flex:1;min-width:160px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:13px" value="obfuscated_lua">
-      <button class="accent2" id="dlBtn" type="button">⬇️ ดาวน์โหลดไฟล์</button>
+      <button class="secondary" id="dlBtn" type="button">⬇️ ดาวน์โหลดไฟล์</button>
     </div>
-    <p class="note">ไฟล์จะถูกบันทึกเป็นนามสกุล <b>.txt</b> เนื่องจากข้อจำกัดของระบบดาวน์โหลดในหน้านี้ — หลังดาวน์โหลดแล้วให้เปลี่ยนนามสกุลเป็น <b>.lua</b> ก่อนนำไปใช้งาน (เนื้อหาข้างในเป็นโค้ด Lua ที่ใช้งานได้ปกติ)</p>
+    <p class="note">ไฟล์จะถูกบันทึกเป็นนามสกุล <b>.txt</b> เนื่องจากข้อจำกัดของระบบดาวน์โหลดในหน้านี้ — หลังดาวน์โหลดแล้วให้เปลี่ยนนามสกุลเป็น <b>.lua</b> ก่อนนำไปใช้งาน (เนื้อหาข้างในเป็นโค้ด Lua ที่ใช้งานได้ปกติ) หรือจะกด "คัดลอกโค้ด" แล้วนำไปวางในไฟล์ .lua ของคุณเองก็ได้เช่นกัน</p>
   </div>
 
   <p class="note">หมายเหตุ: เครื่องมือนี้เข้ารหัส/บดบังโค้ด (obfuscate) เพื่อป้องกันการอ่านโค้ดต้นฉบับโดยง่าย ไม่ใช่การเข้ารหัสเพื่อความปลอดภัยระดับสูง และสคริปต์ที่ได้จะยังทำงานเหมือนเดิมทุกประการผ่าน <code>load()</code></p>
@@ -98,7 +101,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
 <script>
 const $=id=>document.getElementById(id);
 const bars=$('bars');
-for(let i=0;i<8;i++){const s=document.createElement('span');bars.appendChild(s);}
+const LAYER_COUNT=12;
+for(let i=0;i<LAYER_COUNT;i++){const s=document.createElement('span');bars.appendChild(s);}
 
 $('file').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;
@@ -108,8 +112,9 @@ $('file').addEventListener('change',e=>{
   const nm=f.name.replace(/\.[^.]+$/,'');
   $('fname').value=nm+'_obfuscated';
 });
-$('clearBtn').addEventListener('click',()=>{$('input').value='';$('file').value='';$('outCard').style.display='none';$('stats').style.display='none';[...bars.children].forEach(s=>s.classList.remove('on'));$('status').textContent='';});
+$('clearBtn').addEventListener('click',()=>{$('input').value='';$('file').value='';$('outCard').style.display='none';$('stats').style.display='none';[...bars.children].forEach(s=>s.classList.remove('on'));$('status').textContent='';$('status').className='';});
 
+/* ---------- byte-level transforms (12 layers) ---------- */
 function strToBytes(str){return new TextEncoder().encode(str);}
 function bytesToBase64(bytes){
   let bin='';const CH=0x8000;
@@ -119,55 +124,125 @@ function bytesToBase64(bytes){
 function rnd(max){return 1+Math.floor(Math.random()*max);}
 function xorArr(b,k){for(let i=0;i<b.length;i++)b[i]^=k;}
 function addArr(b,k){for(let i=0;i<b.length;i++)b[i]=(b[i]+k)&255;}
+function subArr(b,k){for(let i=0;i<b.length;i++)b[i]=(b[i]-k)&255;}
 function reverseArr(b){b.reverse();}
 function swapPairsArr(b){for(let i=0;i+1<b.length;i+=2){const t=b[i];b[i]=b[i+1];b[i+1]=t;}}
 function rotateLeftArr(b,k){const n=b.length;if(n===0)return b;const kk=((k%n)+n)%n;const out=new Uint8Array(n);for(let i=0;i<n;i++)out[i]=b[(i+kk)%n];return out;}
 function nibbleSwapArr(b){for(let i=0;i<b.length;i++){const v=b[i];b[i]=((v&0x0F)<<4)|((v>>4)&0x0F);}}
+function rotl8(v,r){let hi=v;for(let i=0;i<r;i++){const msb=hi>=128?1:0;hi=((hi*2)%256)+msb;}return hi;}
+function bitRotArr(b,r){for(let i=0;i<b.length;i++)b[i]=rotl8(b[i],r);}
+// 16-bit LCG stream key-schedule: must match the Lua decoder exactly (byte-for-byte)
+function streamXor(b,seed){let s=seed;for(let i=0;i<b.length;i++){s=(s*25173+13849)%65536;b[i]^=(s%256);}}
 
-function luaWrap(b64,keys){
-return 'local function _X(a,b) local r,p=0,1 while a>0 or b>0 do local da,db=a%2,b%2 if da~=db then r=r+p end a=(a-da)/2;b=(b-db)/2;p=p*2 end return r end\n'+
-"local function _D(a) local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/' a=a:gsub('[^'..b..'=]','') return (a:gsub('.',function(x) if x=='=' then return '' end local f=b:find(x,1,true)-1 local r='' for i=6,1,-1 do r=r..(f%2^i-f%2^(i-1)>0 and '1' or '0') end return r end):gsub('%d%d%d?%d?%d?%d?%d?%d?',function(x) if #x~=8 then return '' end local c=0 for i=1,8 do c=c+(x:sub(i,i)=='1' and 2^(8-i) or 0) end return string.char(c) end)) end\n"+
-'local _s=_D("'+b64+'")\n'+
-'local _n=#_s\n'+
-'local _t={}\n'+
-'for i=1,_n do _t[i]=_s:byte(i) end\n'+
-'for i=1,_n do _t[i]=_X(_t[i],'+keys.k8+') end\n'+
-'for i=1,_n do local v=_t[i] local lo=v%16 _t[i]=lo*16+(v-lo)/16 end\n'+
-'local _k6=('+keys.k6+')%_n\n'+
-'local _t2={}\n'+
-'for j=1,_n do _t2[j]=_t[((j-1-_k6)%_n)+1] end\n'+
-'_t=_t2\n'+
-'for i=1,_n-1,2 do local a=_t[i];_t[i]=_t[i+1];_t[i+1]=a end\n'+
-'for i=1,_n do _t[i]=_X(_t[i],'+keys.k4+') end\n'+
-'do local lo,hi=1,_n while lo<hi do local tmp=_t[lo];_t[lo]=_t[hi];_t[hi]=tmp;lo=lo+1;hi=hi-1 end end\n'+
-'for i=1,_n do _t[i]=(_t[i]-('+keys.k2+'))%256 end\n'+
-'for i=1,_n do _t[i]=_X(_t[i],'+keys.k1+') end\n'+
-'local _out={}\n'+
-'for i=1,_n do _out[i]=string.char(_t[i]) end\n'+
-'local _p=table.concat(_out)\n'+
-'local _run=load or loadstring\n'+
-'return _run(_p)()';
+/* ---------- metamorphic Lua decoder generator ---------- */
+function randName(used){
+  const letters='abcdefghijklmnopqrstuvwxyz';
+  let name;
+  do{
+    const len=2+Math.floor(Math.random()*4);
+    name='_'+Array.from({length:len},()=>letters[Math.floor(Math.random()*letters.length)]).join('');
+  }while(used.has(name));
+  used.add(name);
+  return name;
+}
+function makeNames(){
+  const used=new Set();
+  const keys=['X','D','RL','s','n','t','t2','out','p','run','st','v','lo','hi','i','j','m'];
+  const N={};
+  keys.forEach(k=>N[k]=randName(used));
+  return N;
+}
+function junkLine(used){
+  const a=randName(used),b=rnd(9000)+100;
+  const variants=[
+    'local '+a+'='+b+' if '+a+'<0 then error("x") end',
+    'local '+a+'=('+b+'*2)%251 if '+a+'==70000 then return nil end',
+    'local '+a+'=string.len("'+Array.from({length:4+Math.floor(Math.random()*4)},()=>'x').join('')+'") if '+a+'>999 then return nil end',
+  ];
+  return variants[Math.floor(Math.random()*variants.length)];
 }
 
+function luaWrap(b64,keys){
+  const N=makeNames();
+  const used=new Set(Object.values(N));
+  const J=()=>junkLine(used)+'\n';
+  let out='';
+  out+='local function '+N.X+'(a,b) local r,p=0,1 while a>0 or b>0 do local da,db=a%2,b%2 if da~=db then r=r+p end a=(a-da)/2;b=(b-db)/2;p=p*2 end return r end\n';
+  out+="local function "+N.D+"(a) local "+N.m+"='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/' a=a:gsub('[^'.."+N.m+"..'=]','') return (a:gsub('.',function(x) if x=='=' then return '' end local f="+N.m+":find(x,1,true)-1 local r='' for i=6,1,-1 do r=r..(f%2^i-f%2^(i-1)>0 and '1' or '0') end return r end):gsub('%d%d%d?%d?%d?%d?%d?%d?',function(x) if #x~=8 then return '' end local c=0 for i=1,8 do c=c+(x:sub(i,i)=='1' and 2^(8-i) or 0) end return string.char(c) end)) end\n";
+  out+='local function '+N.RL+'(t,n,k) local kk=((k%n)+n)%n local out={} for j=1,n do out[j]=t[((j-1+kk)%n)+1] end return out end\n';
+  out+=J();
+  out+='local '+N.s+'='+N.D+'("'+b64+'")\n';
+  out+='local '+N.n+'=#'+N.s+'\n';
+  out+='local '+N.t+'={}\n';
+  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.s+':byte('+N.i+') end\n';
+  out+=J();
+  // step12 inverse: xor k8
+  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+keys.k8+') end\n';
+  // step11 inverse: reverse
+  out+='do local '+N.lo+','+N.hi+'=1,'+N.n+' while '+N.lo+'<'+N.hi+' do local '+N.v+'='+N.t+'['+N.lo+'];'+N.t+'['+N.lo+']='+N.t+'['+N.hi+'];'+N.t+'['+N.hi+']='+N.v+';'+N.lo+'='+N.lo+'+1;'+N.hi+'='+N.hi+'-1 end end\n';
+  // step10 inverse: add k7 back (undo subtract)
+  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']=('+N.t+'['+N.i+']+'+keys.k7+')%256 end\n';
+  out+=J();
+  // step9 inverse: stream xor (16-bit LCG, self-inverse, regenerated from same seed)
+  out+='do local '+N.st+'='+keys.k6+' for '+N.i+'=1,'+N.n+' do '+N.st+'=('+N.st+'*25173+13849)%65536 '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+N.st+'%256) end end\n';
+  // step8 inverse: bit-rotate right by k5 == bit-rotate left by (8-k5)
+  out+='for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] for '+N.j+'=1,'+(8-keys.k5)+' do local '+N.m+'=('+N.v+'>=128) and 1 or 0 '+N.v+'=('+N.v+'*2)%256+'+N.m+' end '+N.t+'['+N.i+']='+N.v+' end\n';
+  // step7 inverse: nibble swap (self inverse)
+  out+='for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] local '+N.lo+'='+N.v+'%16 '+N.t+'['+N.i+']='+N.lo+'*16+('+N.v+'-'+N.lo+')/16 end\n';
+  out+=J();
+  // step6 inverse: undo array rotate-left by k4 -> rotate-left by (n-k4 mod n)
+  out+='do local '+N.m+'=((('+keys.k4+')%'+N.n+')+'+N.n+')%'+N.n+' local '+N.t2+'='+N.RL+'('+N.t+','+N.n+',('+N.n+'-'+N.m+')%'+N.n+') '+N.t+'='+N.t2+' end\n';
+  // step5 inverse: swap pairs (self inverse)
+  out+='for '+N.i+'=1,'+N.n+'-1,2 do local '+N.v+'='+N.t+'['+N.i+'];'+N.t+'['+N.i+']='+N.t+'['+N.i+'+1];'+N.t+'['+N.i+'+1]='+N.v+' end\n';
+  // step4 inverse: xor k3
+  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+keys.k3+') end\n';
+  out+=J();
+  // step3 inverse: reverse
+  out+='do local '+N.lo+','+N.hi+'=1,'+N.n+' while '+N.lo+'<'+N.hi+' do local '+N.v+'='+N.t+'['+N.lo+'];'+N.t+'['+N.lo+']='+N.t+'['+N.hi+'];'+N.t+'['+N.hi+']='+N.v+';'+N.lo+'='+N.lo+'+1;'+N.hi+'='+N.hi+'-1 end end\n';
+  // step2 inverse: subtract k2 back (undo add)
+  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']=('+N.t+'['+N.i+']-('+keys.k2+'))%256 end\n';
+  // step1 inverse: xor k1
+  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+keys.k1+') end\n';
+  out+=J();
+  out+='local '+N.out+'={}\n';
+  out+='for '+N.i+'=1,'+N.n+' do '+N.out+'['+N.i+']=string.char('+N.t+'['+N.i+']) end\n';
+  out+='local '+N.p+'=table.concat('+N.out+')\n';
+  out+='local '+N.run+'=load or loadstring\n';
+  out+='return '+N.run+'('+N.p+')()';
+  return out;
+}
+
+/* ---------- main obfuscate pipeline ---------- */
 async function obfuscate(code){
   let bytes=strToBytes(code);
-  const keys={k1:rnd(255),k2:rnd(255),k4:rnd(255),k6:rnd(99999),k8:rnd(255)};
-  const names=['XOR ชั้น 1','บวกค่าคงที่','สลับลำดับไบต์','XOR ชั้น 2','สลับคู่ไบต์','หมุนตำแหน่งไบต์','สลับนิบเบิล','XOR ชั้น 3'];
+  const keys={
+    k1:rnd(255),k2:rnd(255),k3:rnd(255),k4:rnd(99999),
+    k5:1+Math.floor(Math.random()*7),k6:rnd(65535),k7:rnd(255),k8:rnd(255)
+  };
+  const names=[
+    'XOR ชั้นที่ 1','บวกค่าคงที่','สลับลำดับไบต์ (รอบ 1)','XOR ชั้นที่ 2','สลับคู่ไบต์',
+    'หมุนตำแหน่งอาร์เรย์','สลับนิบเบิล','หมุนบิตต่อไบต์','สตรีมคีย์ XOR (LCG)',
+    'ลบค่าคงที่','สลับลำดับไบต์ (รอบ 2)','XOR ชั้นที่ 3'
+  ];
   const steps=[
     ()=>xorArr(bytes,keys.k1),
     ()=>addArr(bytes,keys.k2),
     ()=>reverseArr(bytes),
-    ()=>xorArr(bytes,keys.k4),
+    ()=>xorArr(bytes,keys.k3),
     ()=>swapPairsArr(bytes),
-    ()=>{bytes=rotateLeftArr(bytes,keys.k6);},
+    ()=>{bytes=rotateLeftArr(bytes,keys.k4);},
     ()=>nibbleSwapArr(bytes),
+    ()=>bitRotArr(bytes,keys.k5),
+    ()=>streamXor(bytes,keys.k6),
+    ()=>subArr(bytes,keys.k7),
+    ()=>reverseArr(bytes),
     ()=>xorArr(bytes,keys.k8),
   ];
-  for(let i=0;i<8;i++){
+  for(let i=0;i<LAYER_COUNT;i++){
     steps[i]();
     bars.children[i].classList.add('on');
-    $('status').textContent='ชั้นที่ '+(i+1)+'/8: '+names[i]+' ...';
-    await new Promise(r=>setTimeout(r,25));
+    $('status').textContent='ชั้นที่ '+(i+1)+'/'+LAYER_COUNT+': '+names[i]+' ...';
+    await new Promise(r=>setTimeout(r,20));
   }
   const b64=bytesToBase64(bytes);
   return luaWrap(b64,keys);
@@ -197,6 +272,34 @@ function fmt(n){
   return (n/1024/1024).toFixed(2)+' MB';
 }
 
+$('copyBtn').addEventListener('click',async()=>{
+  const data=$('output').value;
+  if(!data)return;
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(data);
+    }else{
+      throw new Error('no-clipboard-api');
+    }
+    $('status').textContent='คัดลอกโค้ดแล้ว ✓';
+    $('status').className='ok';
+  }catch(err){
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=data;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.focus();ta.select();
+      const okCopy=document.execCommand('copy');
+      ta.remove();
+      if(okCopy){$('status').textContent='คัดลอกโค้ดแล้ว ✓';$('status').className='ok';}
+      else throw new Error('execCommand-failed');
+    }catch(err2){
+      $('output').focus();$('output').select();
+      $('status').textContent='คัดลอกอัตโนมัติไม่ได้ กรุณากด Ctrl+C / แตะค้างแล้วเลือกคัดลอกเอง';
+      $('status').className='warn';
+    }
+  }
+});
+
 $('dlBtn').addEventListener('click',async()=>{
   const data=$('output').value;
   if(!data){return;}
@@ -207,8 +310,10 @@ $('dlBtn').addEventListener('click',async()=>{
     try{
       await downloads.save({filename:name+'.txt',data:data});
       $('status').textContent='ดาวน์โหลดไฟล์แล้ว ✓';
+      $('status').className='ok';
     }catch(err){
       $('status').textContent='ไม่สามารถดาวน์โหลดได้: '+(err&&err.code||'unknown');
+      $('status').className='warn';
     }
   }else{
     // fallback: open in new tab for manual save
@@ -221,3 +326,5 @@ $('dlBtn').addEventListener('click',async()=>{
 </script>
 </body>
 </html>
+
+</body></html>
