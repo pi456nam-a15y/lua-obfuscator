@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -57,8 +56,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
 </head>
 <body>
 <div class="wrap">
-  <h1>🔒 Lua Obfuscator — เข้ารหัส 12 ชั้น</h1>
-  <p class="sub">อัปโหลดหรือวางโค้ด Lua ของคุณ ระบบจะเข้ารหัสข้อมูล 12 ชั้น (XOR หลายรอบ, บวก/ลบค่าคงที่, สลับไบต์, หมุนอาร์เรย์, สลับนิบเบิล, หมุนบิตต่อไบต์, สตรีมคีย์แบบไล่ตำแหน่ง ฯลฯ) แล้วห่อด้วยตัวถอดรหัสที่สุ่มชื่อตัวแปร/ฟังก์ชันและแทรกโค้ดหลอกใหม่ทุกครั้งที่กดเข้ารหัส ทำให้แต่ละผลลัพธ์มีหน้าตาไม่ซ้ำกัน รองรับโค้ดยาวได้เต็มรูปแบบ</p>
+  <h1>🔒 Lua Obfuscator — เข้ารหัส 18 ชั้น</h1>
+  <p class="sub">อัปโหลดหรือวางโค้ด Lua ของคุณ ระบบจะเข้ารหัสข้อมูล 18 ชั้น (XOR หลายรอบ, บวก/ลบค่าคงที่, สลับไบต์, หมุนอาร์เรย์, สลับนิบเบิล, หมุนบิตต่อไบต์, สตรีมคีย์ 2 ชุด, การแปลงแบบอะฟฟีน mod 256, สลับบล็อก, พลิกบิตต่อไบต์, XOR อิงตำแหน่งไบต์, เชื่อมโซ่ XOR ต่อเนื่องแบบ CFB ฯลฯ) พร้อมกลไกเช็คผลรวม (checksum) ที่ผูกกับคีย์ถอดรหัส ชั้นเชื่อมโซ่ทำให้การแก้ไขไบต์เดียวในโค้ดที่เข้ารหัสแล้วทำให้ข้อมูลทุกไบต์ถัดไปเสียหายต่อเนื่องกัน (avalanche effect) โดยไม่มี if ที่ชัดเจนให้ตัดออก แล้วห่อด้วยตัวถอดรหัสที่สุ่มชื่อตัวแปร/ฟังก์ชัน และรันทั้ง 18 ขั้นผ่าน <b>VM จำลองแบบ bytecode interpreter (สไตล์ Luraph)</b> — แต่ละขั้นตอนไม่ได้เขียนเป็นโค้ด Lua ตรงๆ อีกต่อไป แต่กลายเป็น "opcode" ในตารางคำสั่งที่มีเลข id สุ่มทุกครั้ง ส่วนลำดับการทำงานจริงและคีย์ทั้งหมดถูกเก็บแยกไว้ใน bytecode array ต่างหาก พร้อมแทรก opcode หลอกที่ไม่มีวันถูกเรียกใช้ปนอยู่ในตารางคำสั่งด้วย ทำให้ไล่อ่านจากซอร์สโค้ดอย่างเดียวไม่สามารถรู้ได้ว่าขั้นไหนทำงานจริง ทำอะไร และลำดับเป็นอย่างไร ต้องสืบ bytecode ร่วมกับ runtime เท่านั้น และแทรกโค้ดหลอกใหม่ทุกครั้งที่กดเข้ารหัส ทำให้แต่ละผลลัพธ์มีหน้าตาไม่ซ้ำกัน รองรับโค้ดยาวได้เต็มรูปแบบ</p>
 
   <div class="card">
     <label class="label">1) ใส่โค้ด Lua (วางโค้ด หรือเลือกไฟล์ .lua / .txt)</label>
@@ -72,14 +71,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
   <div class="card">
     <label class="label">2) เข้ารหัส</label>
     <div class="row">
-      <button id="runBtn" type="button">⚙️ เข้ารหัส 12 ชั้น</button>
+      <button id="runBtn" type="button">⚙️ เข้ารหัส 18 ชั้น</button>
       <span id="status" style="font-size:13px;color:var(--muted)"></span>
     </div>
     <div class="layerbar" id="bars"></div>
     <div class="stats" id="stats" style="display:none">
       <span>ขนาดเดิม: <b id="szIn">-</b></span>
       <span>ขนาดหลังเข้ารหัส: <b id="szOut">-</b></span>
-      <span>จำนวนชั้น: <b>12</b></span>
+      <span>จำนวนชั้น: <b>18</b></span>
     </div>
   </div>
 
@@ -101,7 +100,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
 <script>
 const $=id=>document.getElementById(id);
 const bars=$('bars');
-const LAYER_COUNT=12;
+const LAYER_COUNT=18;
 for(let i=0;i<LAYER_COUNT;i++){const s=document.createElement('span');bars.appendChild(s);}
 
 $('file').addEventListener('change',e=>{
@@ -133,6 +132,15 @@ function rotl8(v,r){let hi=v;for(let i=0;i<r;i++){const msb=hi>=128?1:0;hi=((hi*
 function bitRotArr(b,r){for(let i=0;i<b.length;i++)b[i]=rotl8(b[i],r);}
 // 16-bit LCG stream key-schedule: must match the Lua decoder exactly (byte-for-byte)
 function streamXor(b,seed){let s=seed;for(let i=0;i<b.length;i++){s=(s*25173+13849)%65536;b[i]^=(s%256);}}
+function streamXor2(b,seed){let s=seed;for(let i=0;i<b.length;i++){s=(s*36969+11979)%65536;b[i]^=(s%256);}}
+function affineArr(b,m,a){for(let i=0;i<b.length;i++)b[i]=(b[i]*m+a)&255;}
+function blockReverseArr(b,size){for(let i=0;i+size<=b.length;i+=size){let lo=i,hi=i+size-1;while(lo<hi){const t=b[lo];b[lo]=b[hi];b[hi]=t;lo++;hi--;}}}
+function reverseBits8(v){let r=0;for(let i=0;i<8;i++){r=(r<<1)|(v&1);v>>=1;}return r&0xFF;}
+function bitReverseArr(b){for(let i=0;i<b.length;i++)b[i]=reverseBits8(b[i]);}
+function indexXorArr(b,k){for(let i=0;i<b.length;i++)b[i]^=((i*7+k)&255);}
+function chainXorArr(b){for(let i=1;i<b.length;i++)b[i]^=b[i-1];}
+function modInverse(a,m){a=((a%m)+m)%m;for(let x=1;x<m;x++){if((a*x)%m===1)return x;}return 1;}
+function checksum(b){let s=0;for(let i=0;i<b.length;i++)s+=b[i];return s%65521;}
 
 /* ---------- metamorphic Lua decoder generator ---------- */
 function randName(used){
@@ -147,10 +155,106 @@ function randName(used){
 }
 function makeNames(){
   const used=new Set();
-  const keys=['X','D','RL','s','n','t','t2','out','p','run','st','v','lo','hi','i','j','m'];
+  const keys=['X','D','RL','s','n','t','t2','out','p','run','st','v','lo','hi','i','j','m','cs','stv','H','BC','pc','ins'];
   const N={};
   keys.forEach(k=>N[k]=randName(used));
   return N;
+}
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+function randState(used){
+  let s;
+  do{s=100+Math.floor(Math.random()*89899);}while(used.has(s));
+  used.add(s);
+  return s;
+}
+// VM-based obfuscation (Luraph-style): the 18 decode steps are NOT written as inline
+// Lua statements anymore. Instead each distinct operation becomes a generic opcode
+// HANDLER (stored in a dispatch table under a random numeric id), and the actual
+// 18-step program becomes a BYTECODE array of {opcode,operand,operand} entries.
+// A tiny interpreter loop reads the bytecode array and calls H[op](a,b) for each
+// instruction. Several handler ids are reused for repeated operations (e.g. "xor
+// with key" is used 3 times with 3 different keys) and a handful of extra opcode
+// ids are defined but never referenced by the bytecode (dead opcodes), so reading
+// the handler table alone does not reveal which ops are real, how many actually
+// run, or in what order — that information only exists inside the bytecode table.
+function buildVM(N,used,keys){
+  const usedIds=new Set();
+  const kinds=['CHAINXORINV','IDXXOR','BITREV','STREAM2','BLOCKREV','AFFINEINV','XORK','REVERSE','ADDK','STREAM1','BITROT','NIBBLE','ARRROT','SWAPPAIRS','SUBK'];
+  const id={};
+  kinds.forEach(k=>{id[k]=randState(usedIds);});
+  const H={
+    CHAINXORINV:'function() for '+N.i+'='+N.n+',2,-1 do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+N.t+'['+N.i+'-1]) end end',
+    IDXXOR:'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],(('+N.i+'-1)*7+a)%256) end end',
+    BITREV:'function() for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] local '+N.m+'=0 for '+N.j+'=1,8 do '+N.m+'='+N.m+'*2+('+N.v+'%2) '+N.v+'=('+N.v+'-'+N.v+'%2)/2 end '+N.t+'['+N.i+']='+N.m+' end end',
+    STREAM2:'function(a) local '+N.st+'=a for '+N.i+'=1,'+N.n+' do '+N.st+'=('+N.st+'*36969+11979)%65536 '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+N.st+'%256) end end',
+    BLOCKREV:'function(a) local '+N.i+'=1 while '+N.i+'+a-1<='+N.n+' do local '+N.lo+','+N.hi+'='+N.i+','+N.i+'+a-1 while '+N.lo+'<'+N.hi+' do local '+N.v+'='+N.t+'['+N.lo+'];'+N.t+'['+N.lo+']='+N.t+'['+N.hi+'];'+N.t+'['+N.hi+']='+N.v+';'+N.lo+'='+N.lo+'+1;'+N.hi+'='+N.hi+'-1 end '+N.i+'='+N.i+'+a end end',
+    AFFINEINV:'function(a,b) for '+N.i+'=1,'+N.n+' do local '+N.v+'=('+N.t+'['+N.i+']-a)%256 '+N.t+'['+N.i+']=('+N.v+'*b)%256 end end',
+    XORK:'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],a) end end',
+    REVERSE:'function() local '+N.lo+','+N.hi+'=1,'+N.n+' while '+N.lo+'<'+N.hi+' do local '+N.v+'='+N.t+'['+N.lo+'];'+N.t+'['+N.lo+']='+N.t+'['+N.hi+'];'+N.t+'['+N.hi+']='+N.v+';'+N.lo+'='+N.lo+'+1;'+N.hi+'='+N.hi+'-1 end end',
+    ADDK:'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']=('+N.t+'['+N.i+']+a)%256 end end',
+    STREAM1:'function(a) local '+N.st+'=a for '+N.i+'=1,'+N.n+' do '+N.st+'=('+N.st+'*25173+13849)%65536 '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+N.st+'%256) end end',
+    BITROT:'function(a) for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] for '+N.j+'=1,a do local '+N.m+'=('+N.v+'>=128) and 1 or 0 '+N.v+'=('+N.v+'*2)%256+'+N.m+' end '+N.t+'['+N.i+']='+N.v+' end end',
+    NIBBLE:'function() for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] local '+N.lo+'='+N.v+'%16 '+N.t+'['+N.i+']='+N.lo+'*16+('+N.v+'-'+N.lo+')/16 end end',
+    ARRROT:'function(a) '+N.t+'='+N.RL+'('+N.t+','+N.n+',('+N.n+'-a)%'+N.n+') end',
+    SWAPPAIRS:'function() for '+N.i+'=1,'+N.n+'-1,2 do local '+N.v+'='+N.t+'['+N.i+'];'+N.t+'['+N.i+']='+N.t+'['+N.i+'+1];'+N.t+'['+N.i+'+1]='+N.v+' end end',
+    SUBK:'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']=('+N.t+'['+N.i+']-a)%256 end end'
+  };
+  const shift='((('+keys.k4+')%'+N.n+')+'+N.n+')%'+N.n;
+  const finalKey='((((' +keys.k1+')+('+N.cs+'-('+keys.expectedSum+')))%256)+256)%256';
+  const BC=[
+    ['CHAINXORINV'],['IDXXOR',keys.k12],['BITREV'],['STREAM2',keys.k11],['BLOCKREV',4],
+    ['AFFINEINV',keys.k10,keys.k9inv],['XORK',keys.k8],['REVERSE'],['ADDK',keys.k7],['STREAM1',keys.k6],
+    ['BITROT',8-keys.k5],['NIBBLE'],['ARRROT',shift],['SWAPPAIRS'],['XORK',keys.k3],
+    ['REVERSE'],['SUBK',keys.k2],['XORK',finalKey]
+  ];
+  const decoyCount=4+Math.floor(Math.random()*3);
+  const decoyLines=[];
+  for(let k=0;k<decoyCount;k++){
+    const did=randState(usedIds);
+    const z=randName(used);
+    decoyLines.push(N.H+'['+did+']=function(a) local '+z+'=((a or 1)*2) if '+z+'==9999999 then return '+z+' end end\n');
+  }
+  const handlerLines=kinds.map(k=>N.H+'['+id[k]+']='+H[k]+'\n');
+  const allLines=shuffle(handlerLines.concat(decoyLines));
+  let out='local '+N.H+'={}\n';
+  allLines.forEach(l=>{out+=l;});
+  out+='local '+N.BC+'={';
+  out+=BC.map(e=>{const parts=[id[e[0]]].concat(e.slice(1));return '{'+parts.join(',')+'}';}).join(',');
+  out+='}\n';
+  out+='for '+N.pc+'=1,#'+N.BC+' do local '+N.ins+'='+N.BC+'['+N.pc+'] '+N.H+'['+N.ins+'[1]]('+N.ins+'[2],'+N.ins+'[3]) end\n';
+  return out;
+}
+
+// Control-flow flattening: turns a fixed sequence of Lua statement-blocks into a
+// while/if-elseif "state machine" whose branches are written in a shuffled,
+// non-sequential order. Real transitions still run in the exact original order
+// (correctness is untouched); a handful of unreachable decoy branches (fake
+// states that are never assigned to the state var) are mixed in so that simply
+// reading the source top-to-bottom no longer reveals which steps really run,
+// or in what order, or even how many of the visible branches are real.
+function buildDispatcher(N, used, steps, decoyCount){
+  const usedIds=new Set();
+  const ids=steps.map(()=>randState(usedIds));
+  const ENDID=randState(usedIds);
+  const decoys=[];
+  for(let k=0;k<decoyCount;k++){
+    decoys.push({id:randState(usedIds), code:junkLine(used)});
+  }
+  const branches=steps.map((code,idx)=>({
+    id:ids[idx],
+    code,
+    next: idx+1<steps.length?ids[idx+1]:ENDID
+  })).concat(decoys.map(d=>({id:d.id,code:d.code,next:null})));
+  shuffle(branches);
+  let out='local '+N.stv+'='+ids[0]+'\n';
+  out+='while '+N.stv+'~='+ENDID+' do\n';
+  branches.forEach((b,i)=>{
+    out+=(i===0?'if ':'elseif ')+N.stv+'=='+b.id+' then\n'+b.code+'\n';
+    out+=(b.next!==null? (N.stv+'='+b.next+'\n') : '');
+  });
+  out+='end\n';
+  out+='end\n';
+  return out;
 }
 function junkLine(used){
   const a=randName(used),b=rnd(9000)+100;
@@ -176,33 +280,14 @@ function luaWrap(b64,keys){
   out+='local '+N.t+'={}\n';
   out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.s+':byte('+N.i+') end\n';
   out+=J();
-  // step12 inverse: xor k8
-  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+keys.k8+') end\n';
-  // step11 inverse: reverse
-  out+='do local '+N.lo+','+N.hi+'=1,'+N.n+' while '+N.lo+'<'+N.hi+' do local '+N.v+'='+N.t+'['+N.lo+'];'+N.t+'['+N.lo+']='+N.t+'['+N.hi+'];'+N.t+'['+N.hi+']='+N.v+';'+N.lo+'='+N.lo+'+1;'+N.hi+'='+N.hi+'-1 end end\n';
-  // step10 inverse: add k7 back (undo subtract)
-  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']=('+N.t+'['+N.i+']+'+keys.k7+')%256 end\n';
+  // integrity check: sum of raw decoded bytes, folded into the final xor key below
+  out+='local '+N.cs+'=0\n';
+  out+='for '+N.i+'=1,'+N.n+' do '+N.cs+'='+N.cs+'+'+N.t+'['+N.i+'] end\n';
+  out+=N.cs+'=('+N.cs+')%65521\n';
   out+=J();
-  // step9 inverse: stream xor (16-bit LCG, self-inverse, regenerated from same seed)
-  out+='do local '+N.st+'='+keys.k6+' for '+N.i+'=1,'+N.n+' do '+N.st+'=('+N.st+'*25173+13849)%65536 '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+N.st+'%256) end end\n';
-  // step8 inverse: bit-rotate right by k5 == bit-rotate left by (8-k5)
-  out+='for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] for '+N.j+'=1,'+(8-keys.k5)+' do local '+N.m+'=('+N.v+'>=128) and 1 or 0 '+N.v+'=('+N.v+'*2)%256+'+N.m+' end '+N.t+'['+N.i+']='+N.v+' end\n';
-  // step7 inverse: nibble swap (self inverse)
-  out+='for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] local '+N.lo+'='+N.v+'%16 '+N.t+'['+N.i+']='+N.lo+'*16+('+N.v+'-'+N.lo+')/16 end\n';
-  out+=J();
-  // step6 inverse: undo array rotate-left by k4 -> rotate-left by (n-k4 mod n)
-  out+='do local '+N.m+'=((('+keys.k4+')%'+N.n+')+'+N.n+')%'+N.n+' local '+N.t2+'='+N.RL+'('+N.t+','+N.n+',('+N.n+'-'+N.m+')%'+N.n+') '+N.t+'='+N.t2+' end\n';
-  // step5 inverse: swap pairs (self inverse)
-  out+='for '+N.i+'=1,'+N.n+'-1,2 do local '+N.v+'='+N.t+'['+N.i+'];'+N.t+'['+N.i+']='+N.t+'['+N.i+'+1];'+N.t+'['+N.i+'+1]='+N.v+' end\n';
-  // step4 inverse: xor k3
-  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+keys.k3+') end\n';
-  out+=J();
-  // step3 inverse: reverse
-  out+='do local '+N.lo+','+N.hi+'=1,'+N.n+' while '+N.lo+'<'+N.hi+' do local '+N.v+'='+N.t+'['+N.lo+'];'+N.t+'['+N.lo+']='+N.t+'['+N.hi+'];'+N.t+'['+N.hi+']='+N.v+';'+N.lo+'='+N.lo+'+1;'+N.hi+'='+N.hi+'-1 end end\n';
-  // step2 inverse: subtract k2 back (undo add)
-  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']=('+N.t+'['+N.i+']-('+keys.k2+'))%256 end\n';
-  // step1 inverse: xor k1
-  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+keys.k1+') end\n';
+  // 18 ขั้นตอนถอดรหัสทั้งหมดรันผ่าน VM จำลอง (opcode table + bytecode array + interpreter loop)
+  // ดูรายละเอียดกลไกที่คอมเมนต์เหนือฟังก์ชัน buildVM() ด้านบน
+  out+=buildVM(N,used,keys);
   out+=J();
   out+='local '+N.out+'={}\n';
   out+='for '+N.i+'=1,'+N.n+' do '+N.out+'['+N.i+']=string.char('+N.t+'['+N.i+']) end\n';
@@ -217,12 +302,16 @@ async function obfuscate(code){
   let bytes=strToBytes(code);
   const keys={
     k1:rnd(255),k2:rnd(255),k3:rnd(255),k4:rnd(99999),
-    k5:1+Math.floor(Math.random()*7),k6:rnd(65535),k7:rnd(255),k8:rnd(255)
+    k5:1+Math.floor(Math.random()*7),k6:rnd(65535),k7:rnd(255),k8:rnd(255),
+    k9:2*rnd(127)-1,k10:rnd(255),k11:rnd(65535),k12:rnd(255)
   };
+  keys.k9inv=modInverse(keys.k9,256);
   const names=[
     'XOR ชั้นที่ 1','บวกค่าคงที่','สลับลำดับไบต์ (รอบ 1)','XOR ชั้นที่ 2','สลับคู่ไบต์',
-    'หมุนตำแหน่งอาร์เรย์','สลับนิบเบิล','หมุนบิตต่อไบต์','สตรีมคีย์ XOR (LCG)',
-    'ลบค่าคงที่','สลับลำดับไบต์ (รอบ 2)','XOR ชั้นที่ 3'
+    'หมุนตำแหน่งอาร์เรย์','สลับนิบเบิล','หมุนบิตต่อไบต์','สตรีมคีย์ XOR (LCG รอบ 1)',
+    'ลบค่าคงที่','สลับลำดับไบต์ (รอบ 2)','XOR ชั้นที่ 3',
+    'แปลงแบบอะฟฟีน mod 256','สลับบล็อก (ขนาด 4)','สตรีมคีย์ XOR (LCG รอบ 2)','พลิกบิตต่อไบต์',
+    'XOR อิงตำแหน่งไบต์','เชื่อมโซ่ XOR ต่อเนื่อง (CFB)'
   ];
   const steps=[
     ()=>xorArr(bytes,keys.k1),
@@ -237,6 +326,12 @@ async function obfuscate(code){
     ()=>subArr(bytes,keys.k7),
     ()=>reverseArr(bytes),
     ()=>xorArr(bytes,keys.k8),
+    ()=>affineArr(bytes,keys.k9,keys.k10),
+    ()=>blockReverseArr(bytes,4),
+    ()=>streamXor2(bytes,keys.k11),
+    ()=>bitReverseArr(bytes),
+    ()=>indexXorArr(bytes,keys.k12),
+    ()=>chainXorArr(bytes),
   ];
   for(let i=0;i<LAYER_COUNT;i++){
     steps[i]();
@@ -244,6 +339,7 @@ async function obfuscate(code){
     $('status').textContent='ชั้นที่ '+(i+1)+'/'+LAYER_COUNT+': '+names[i]+' ...';
     await new Promise(r=>setTimeout(r,20));
   }
+  keys.expectedSum=checksum(bytes);
   const b64=bytesToBase64(bytes);
   return luaWrap(b64,keys);
 }
@@ -326,5 +422,3 @@ $('dlBtn').addEventListener('click',async()=>{
 </script>
 </body>
 </html>
-
-</body></html>
