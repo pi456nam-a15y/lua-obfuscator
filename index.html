@@ -1,424 +1,858 @@
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lua Obfuscator</title>
-<style>
-:root{
-  --bg:#0f1115;--surface:#171a21;--surface2:#1f232c;--border:#2b303b;
-  --text:#e8eaf0;--muted:#9aa3b2;--accent:#7c5cff;--accent2:#00d4b5;--danger:#ff6b6b;
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: light){
-  :root:not([data-theme="dark"]){
-    --bg:#f5f6fa;--surface:#ffffff;--surface2:#eef0f5;--border:#dde1ea;
-    --text:#1a1d24;--muted:#5b6274;--accent:#6c4cf0;--accent2:#00a894;
-    color-scheme: light;
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roblox Lua Obfuscator Pro — Multi-Layer VM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        },
+        colors: {
+          darkbg: '#0b0d12',
+          surface: '#13161f',
+          surface2: '#1b1f2c',
+          border: '#282e3f',
+          accent: '#7c5cff',
+          accent2: '#00d4b5',
+        }
+      }
+    }
   }
-}
-:root[data-theme="dark"]{
-  --bg:#0f1115;--surface:#171a21;--surface2:#1f232c;--border:#2b303b;
-  --text:#e8eaf0;--muted:#9aa3b2;--accent:#7c5cff;--accent2:#00d4b5;
-}
-*{box-sizing:border-box}
-html,body{height:100%}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:"Noto Sans Thai","Segoe UI",system-ui,sans-serif;
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:22px;margin:4px 0 2px}
-.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px}
-.label{font-size:13px;color:var(--muted);margin-bottom:8px;display:block}
-textarea{width:100%;min-height:160px;background:var(--surface2);color:var(--text);border:1px solid var(--border);
-  border-radius:10px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:13px;resize:vertical}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
-input[type=file]{color:var(--muted);font-size:13px;max-width:100%}
-button{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:14px;
-  font-weight:600;cursor:pointer;transition:opacity .15s}
-button:disabled{opacity:.5;cursor:not-allowed}
-button.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
-button.accent2{background:var(--accent2);color:#06231f}
-.stats{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 4px;font-size:13px;color:var(--muted)}
-.stats b{color:var(--text)}
-.layerbar{display:flex;gap:3px;margin:10px 0;flex-wrap:wrap}
-.layerbar span{flex:1;min-width:14px;height:6px;border-radius:3px;background:var(--surface2);transition:background .2s}
-.layerbar span.on{background:var(--accent2)}
-.note{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:8px}
-.warn{color:var(--danger)}
-.ok{color:var(--accent2)}
-footer{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+</script>
+<style>
+  body {
+    background-color: #0b0d12;
+    color: #e8eaf0;
+  }
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #13161f; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: #282e3f; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3b445e; }
 </style>
 </head>
-<body>
-<div class="wrap">
-  <h1>🔒 Lua Obfuscator — เข้ารหัส 18 ชั้น</h1>
-  <p class="sub">อัปโหลดหรือวางโค้ด Lua ของคุณ ระบบจะเข้ารหัสข้อมูล 18 ชั้น (XOR หลายรอบ, บวก/ลบค่าคงที่, สลับไบต์, หมุนอาร์เรย์, สลับนิบเบิล, หมุนบิตต่อไบต์, สตรีมคีย์ 2 ชุด, การแปลงแบบอะฟฟีน mod 256, สลับบล็อก, พลิกบิตต่อไบต์, XOR อิงตำแหน่งไบต์, เชื่อมโซ่ XOR ต่อเนื่องแบบ CFB ฯลฯ) พร้อมกลไกเช็คผลรวม (checksum) ที่ผูกกับคีย์ถอดรหัส ชั้นเชื่อมโซ่ทำให้การแก้ไขไบต์เดียวในโค้ดที่เข้ารหัสแล้วทำให้ข้อมูลทุกไบต์ถัดไปเสียหายต่อเนื่องกัน (avalanche effect) โดยไม่มี if ที่ชัดเจนให้ตัดออก แล้วห่อด้วยตัวถอดรหัสที่สุ่มชื่อตัวแปร/ฟังก์ชัน และรันทั้ง 18 ขั้นผ่าน <b>VM จำลองแบบ bytecode interpreter (สไตล์ Luraph)</b> — แต่ละขั้นตอนไม่ได้เขียนเป็นโค้ด Lua ตรงๆ อีกต่อไป แต่กลายเป็น "opcode" ในตารางคำสั่งที่มีเลข id สุ่มทุกครั้ง ส่วนลำดับการทำงานจริงและคีย์ทั้งหมดถูกเก็บแยกไว้ใน bytecode array ต่างหาก พร้อมแทรก opcode หลอกที่ไม่มีวันถูกเรียกใช้ปนอยู่ในตารางคำสั่งด้วย ทำให้ไล่อ่านจากซอร์สโค้ดอย่างเดียวไม่สามารถรู้ได้ว่าขั้นไหนทำงานจริง ทำอะไร และลำดับเป็นอย่างไร ต้องสืบ bytecode ร่วมกับ runtime เท่านั้น และแทรกโค้ดหลอกใหม่ทุกครั้งที่กดเข้ารหัส ทำให้แต่ละผลลัพธ์มีหน้าตาไม่ซ้ำกัน รองรับโค้ดยาวได้เต็มรูปแบบ</p>
+<body class="min-h-screen antialiased selection:bg-accent/30 selection:text-white pb-12">
 
-  <div class="card">
-    <label class="label">1) ใส่โค้ด Lua (วางโค้ด หรือเลือกไฟล์ .lua / .txt)</label>
-    <textarea id="input" placeholder="วางโค้ด Lua ของคุณที่นี่..."></textarea>
-    <div class="row">
-      <input type="file" id="file" accept=".lua,.txt">
-      <button class="secondary" id="clearBtn" type="button">ล้างข้อมูล</button>
+  <!-- Main Container -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10">
+    
+    <!-- Header -->
+    <header class="mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-indigo-600 flex items-center justify-center shadow-lg shadow-accent/20">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+              Lua Obfuscator <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-accent2/15 text-accent2 border border-accent2/30">VM v2.5 · Luau Ready</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400">ระบบเข้ารหัสและจำลอง Bytecode VM หลายชั้นสำหรับสคริปต์ Roblox</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Feature Badges -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6 text-xs">
+      <div class="bg-surface border border-border rounded-xl p-3 flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-accent2 shrink-0"></span>
+        <span class="text-slate-300">Custom Base64 Alphabet</span>
+      </div>
+      <div class="bg-surface border border-border rounded-xl p-3 flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-accent shrink-0"></span>
+        <span class="text-slate-300">Encrypted VM Bytecode</span>
+      </div>
+      <div class="bg-surface border border-border rounded-xl p-3 flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+        <span class="text-slate-300">Anti-Hook Environment</span>
+      </div>
+      <div class="bg-surface border border-border rounded-xl p-3 flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+        <span class="text-slate-300">Avalanche + S-Box</span>
+      </div>
     </div>
+
+    <!-- Step 1: Input Code -->
+    <section class="bg-surface border border-border rounded-2xl p-4 sm:p-6 mb-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <label for="input" class="text-sm font-medium text-slate-300 flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-surface2 border border-border text-xs flex items-center justify-center text-accent font-bold">1</span>
+          ใส่โค้ด Lua / Luau ต้นฉบับ
+        </label>
+        <div class="flex items-center gap-2">
+          <button id="sampleBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-surface2 hover:bg-slate-800 text-slate-300 border border-border transition">
+            ใส่โค้ดตัวอย่าง Roblox
+          </button>
+          <button id="clearBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-surface2 hover:bg-rose-950/40 text-rose-400 border border-border transition">
+            ล้างข้อมูล
+          </button>
+        </div>
+      </div>
+
+      <textarea id="input" rows="8" placeholder="-- วางโค้ดสคริปต์ Roblox Lua ของคุณที่นี่...&#10;print('Hello Roblox!')" 
+        class="w-full bg-surface2 text-slate-100 border border-border focus:border-accent focus:ring-1 focus:ring-accent rounded-xl p-3.5 font-mono text-xs sm:text-sm outline-none transition resize-y"></textarea>
+
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <label class="flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-400 hover:text-slate-200 transition bg-surface2 border border-border px-3.5 py-2 rounded-xl">
+          <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+          </svg>
+          <span>อัปโหลดไฟล์ (.lua / .txt)</span>
+          <input type="file" id="file" accept=".lua,.txt" class="hidden">
+        </label>
+        <span id="fileNameDisplay" class="text-xs text-slate-500 font-mono"></span>
+      </div>
+    </section>
+
+    <!-- Step 2: Protection Options & Execute -->
+    <section class="bg-surface border border-border rounded-2xl p-4 sm:p-6 mb-5 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <label class="text-sm font-medium text-slate-300 flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-surface2 border border-border text-xs flex items-center justify-center text-accent font-bold">2</span>
+          ตั้งค่าเกราะป้องกันและเข้ารหัส
+        </label>
+      </div>
+
+      <!-- Security Toggles -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-surface2 border border-border cursor-pointer hover:border-accent/50 transition">
+          <input type="checkbox" id="optAntiHook" checked class="mt-1 accent-accent w-4 h-4 rounded">
+          <div>
+            <div class="text-xs font-semibold text-slate-200">Anti-Hook & Tamper</div>
+            <div class="text-[11px] text-slate-400 leading-relaxed mt-0.5">ตรวจจับการดักจับ loadstring / string.char และซ่อนเรียกใช้ Global</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-surface2 border border-border cursor-pointer hover:border-accent/50 transition">
+          <input type="checkbox" id="optCustomB64" checked class="mt-1 accent-accent w-4 h-4 rounded">
+          <div>
+            <div class="text-xs font-semibold text-slate-200">Polymorphic Base64</div>
+            <div class="text-[11px] text-slate-400 leading-relaxed mt-0.5">สุ่มตารางตัวอักษร Base64 ใหม่ทุกครั้ง ป้องกันการถอดรหัสอัตโนมัติ</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-surface2 border border-border cursor-pointer hover:border-accent/50 transition">
+          <input type="checkbox" id="optHeavyVM" checked class="mt-1 accent-accent w-4 h-4 rounded">
+          <div>
+            <div class="text-xs font-semibold text-slate-200">Encrypted Bytecode VM</div>
+            <div class="text-[11px] text-slate-400 leading-relaxed mt-0.5">เข้ารหัสตารางคำสั่ง VM และแทรกคำสั่งหลอกแบบ Dynamic (24–32 ชั้น)</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Action Button & Progress -->
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="runBtn" type="button" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-accent to-indigo-600 hover:from-accent/90 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-accent/25 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          <span>เริ่มเข้ารหัสหลายชั้น (Obfuscate)</span>
+        </button>
+        <span id="status" class="text-xs sm:text-sm text-slate-400"></span>
+      </div>
+
+      <!-- Layer Progress Bars -->
+      <div class="flex gap-1 mt-4 flex-wrap" id="bars"></div>
+
+      <!-- Stats -->
+      <div id="stats" class="hidden flex-wrap gap-4 sm:gap-6 mt-4 pt-4 border-t border-border text-xs sm:text-sm text-slate-400">
+        <div>ขนาดเดิม: <b id="szIn" class="text-white font-mono">-</b></div>
+        <div>ขนาดหลังเข้ารหัส: <b id="szOut" class="text-white font-mono">-</b></div>
+        <div>จำนวนชั้นเข้ารหัส: <b id="layerCountOut" class="text-accent2 font-mono">-</b></div>
+        <div>โหมด VM: <b class="text-accent font-mono">Rolling-XOR Dispatch</b></div>
+      </div>
+    </section>
+
+    <!-- Step 3: Output -->
+    <section id="outCard" class="hidden bg-surface border border-border rounded-2xl p-4 sm:p-6 mb-5 shadow-xl">
+      <div class="flex items-center justify-between mb-3">
+        <label for="output" class="text-sm font-medium text-slate-300 flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-accent2/20 border border-accent2/40 text-xs flex items-center justify-center text-accent2 font-bold">3</span>
+          โค้ดที่เข้ารหัสแล้ว (พร้อมใช้งานใน Roblox)
+        </label>
+        <span class="text-[11px] px-2 py-0.5 rounded bg-surface2 text-slate-400 border border-border font-mono">Luau / Lua 5.1+</span>
+      </div>
+
+      <textarea id="output" rows="8" readonly 
+        class="w-full bg-darkbg text-accent2 border border-border rounded-xl p-3.5 font-mono text-xs outline-none resize-y"></textarea>
+
+      <div class="mt-3 flex flex-wrap items-center gap-2.5">
+        <button id="copyBtn" type="button" class="px-5 py-2.5 rounded-xl bg-accent2 hover:bg-accent2/90 text-slate-950 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+          </svg>
+          <span>คัดลอกโค้ด</span>
+        </button>
+
+        <input type="text" id="fname" value="obfuscated_script" placeholder="ชื่อไฟล์..."
+          class="flex-1 min-w-[140px] bg-surface2 text-slate-200 border border-border rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono outline-none focus:border-accent">
+
+        <button id="dlBtn" type="button" class="px-4 py-2.5 rounded-xl bg-surface2 hover:bg-slate-800 text-slate-200 border border-border font-medium text-xs sm:text-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          <span>ดาวน์โหลด .lua</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer Note -->
+    <footer class="text-center text-xs text-slate-500 space-y-1.5 mt-8">
+      <p>ประมวลผลทั้งหมดภายในเบราว์เซอร์ของคุณ 100% (Client-Side) ไม่มีการส่งซอร์สโค้ดไปยังเซิร์ฟเวอร์ภายนอก</p>
+      <p class="text-[11px] text-slate-600">หมายเหตุ: การ Obfuscate ช่วยเพิ่มความซับซ้อนและป้องกันการขโมยโค้ดเบื้องต้น/ระดับกลางได้อย่างมาก แต่ข้อมูลสำคัญเช่น API Key หรือ Logic ฝั่ง Server ควรเก็บไว้ใน ServerScriptService เสมอ</p>
+    </footer>
+
   </div>
-
-  <div class="card">
-    <label class="label">2) เข้ารหัส</label>
-    <div class="row">
-      <button id="runBtn" type="button">⚙️ เข้ารหัส 18 ชั้น</button>
-      <span id="status" style="font-size:13px;color:var(--muted)"></span>
-    </div>
-    <div class="layerbar" id="bars"></div>
-    <div class="stats" id="stats" style="display:none">
-      <span>ขนาดเดิม: <b id="szIn">-</b></span>
-      <span>ขนาดหลังเข้ารหัส: <b id="szOut">-</b></span>
-      <span>จำนวนชั้น: <b>18</b></span>
-    </div>
-  </div>
-
-  <div class="card" id="outCard" style="display:none">
-    <label class="label">3) ผลลัพธ์ (โค้ดที่เข้ารหัสแล้ว)</label>
-    <textarea id="output" readonly></textarea>
-    <div class="row">
-      <button class="accent2" id="copyBtn" type="button">📋 คัดลอกโค้ด</button>
-      <input type="text" id="fname" class="secondary" style="flex:1;min-width:160px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:13px" value="obfuscated_lua">
-      <button class="secondary" id="dlBtn" type="button">⬇️ ดาวน์โหลดไฟล์</button>
-    </div>
-    <p class="note">ไฟล์จะถูกบันทึกเป็นนามสกุล <b>.txt</b> เนื่องจากข้อจำกัดของระบบดาวน์โหลดในหน้านี้ — หลังดาวน์โหลดแล้วให้เปลี่ยนนามสกุลเป็น <b>.lua</b> ก่อนนำไปใช้งาน (เนื้อหาข้างในเป็นโค้ด Lua ที่ใช้งานได้ปกติ) หรือจะกด "คัดลอกโค้ด" แล้วนำไปวางในไฟล์ .lua ของคุณเองก็ได้เช่นกัน</p>
-  </div>
-
-  <p class="note">หมายเหตุ: เครื่องมือนี้เข้ารหัส/บดบังโค้ด (obfuscate) เพื่อป้องกันการอ่านโค้ดต้นฉบับโดยง่าย ไม่ใช่การเข้ารหัสเพื่อความปลอดภัยระดับสูง และสคริปต์ที่ได้จะยังทำงานเหมือนเดิมทุกประการผ่าน <code>load()</code></p>
-  <footer>ประมวลผลทั้งหมดในเบราว์เซอร์ของคุณ ไม่มีการส่งโค้ดออกไปที่ใด</footer>
-</div>
 
 <script>
-const $=id=>document.getElementById(id);
-const bars=$('bars');
-const LAYER_COUNT=18;
-for(let i=0;i<LAYER_COUNT;i++){const s=document.createElement('span');bars.appendChild(s);}
+const $ = id => document.getElementById(id);
+const barsEl = $('bars');
 
-$('file').addEventListener('change',e=>{
-  const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{$('input').value=r.result;};
-  r.readAsText(f,'utf-8');
-  const nm=f.name.replace(/\.[^.]+$/,'');
-  $('fname').value=nm+'_obfuscated';
+/* ================= UI & File Handlers ================= */
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { $('input').value = r.result; };
+  r.readAsText(f, 'utf-8');
+  const nm = f.name.replace(/\.[^.]+$/, '');
+  $('fname').value = nm + '_protected';
+  $('fileNameDisplay').textContent = 'ไฟล์ที่เลือก: ' + f.name;
 });
-$('clearBtn').addEventListener('click',()=>{$('input').value='';$('file').value='';$('outCard').style.display='none';$('stats').style.display='none';[...bars.children].forEach(s=>s.classList.remove('on'));$('status').textContent='';$('status').className='';});
 
-/* ---------- byte-level transforms (12 layers) ---------- */
-function strToBytes(str){return new TextEncoder().encode(str);}
-function bytesToBase64(bytes){
-  let bin='';const CH=0x8000;
-  for(let i=0;i<bytes.length;i+=CH){bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));}
-  return btoa(bin);
+$('sampleBtn').addEventListener('click', () => {
+  $('input').value = `-- ตัวอย่างสคริปต์ Roblox
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local function secretReward(multiplier)
+    local base = 500
+    return base * multiplier
+end
+
+print("ยินดีต้อนรับคุณ " .. (LocalPlayer and LocalPlayer.Name or "Guest"))
+print("รางวัลของคุณคือ: " .. tostring(secretReward(3)))`;
+  $('status').textContent = 'โหลดโค้ดตัวอย่างแล้ว';
+  $('status').className = 'text-xs sm:text-sm text-slate-400';
+});
+
+$('clearBtn').addEventListener('click', () => {
+  $('input').value = '';
+  $('file').value = '';
+  $('fileNameDisplay').textContent = '';
+  $('outCard').style.display = 'none';
+  $('stats').style.display = 'none';
+  barsEl.innerHTML = '';
+  $('status').textContent = '';
+});
+
+/* ================= Cryptographic & Byte-Level Helpers ================= */
+const STD_B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function generateCustomAlphabet() {
+  const arr = STD_B64.split('');
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr.join('');
 }
-function rnd(max){return 1+Math.floor(Math.random()*max);}
-function xorArr(b,k){for(let i=0;i<b.length;i++)b[i]^=k;}
-function addArr(b,k){for(let i=0;i<b.length;i++)b[i]=(b[i]+k)&255;}
-function subArr(b,k){for(let i=0;i<b.length;i++)b[i]=(b[i]-k)&255;}
-function reverseArr(b){b.reverse();}
-function swapPairsArr(b){for(let i=0;i+1<b.length;i+=2){const t=b[i];b[i]=b[i+1];b[i+1]=t;}}
-function rotateLeftArr(b,k){const n=b.length;if(n===0)return b;const kk=((k%n)+n)%n;const out=new Uint8Array(n);for(let i=0;i<n;i++)out[i]=b[(i+kk)%n];return out;}
-function nibbleSwapArr(b){for(let i=0;i<b.length;i++){const v=b[i];b[i]=((v&0x0F)<<4)|((v>>4)&0x0F);}}
-function rotl8(v,r){let hi=v;for(let i=0;i<r;i++){const msb=hi>=128?1:0;hi=((hi*2)%256)+msb;}return hi;}
-function bitRotArr(b,r){for(let i=0;i<b.length;i++)b[i]=rotl8(b[i],r);}
-// 16-bit LCG stream key-schedule: must match the Lua decoder exactly (byte-for-byte)
-function streamXor(b,seed){let s=seed;for(let i=0;i<b.length;i++){s=(s*25173+13849)%65536;b[i]^=(s%256);}}
-function streamXor2(b,seed){let s=seed;for(let i=0;i<b.length;i++){s=(s*36969+11979)%65536;b[i]^=(s%256);}}
-function affineArr(b,m,a){for(let i=0;i<b.length;i++)b[i]=(b[i]*m+a)&255;}
-function blockReverseArr(b,size){for(let i=0;i+size<=b.length;i+=size){let lo=i,hi=i+size-1;while(lo<hi){const t=b[lo];b[lo]=b[hi];b[hi]=t;lo++;hi--;}}}
-function reverseBits8(v){let r=0;for(let i=0;i<8;i++){r=(r<<1)|(v&1);v>>=1;}return r&0xFF;}
-function bitReverseArr(b){for(let i=0;i<b.length;i++)b[i]=reverseBits8(b[i]);}
-function indexXorArr(b,k){for(let i=0;i<b.length;i++)b[i]^=((i*7+k)&255);}
-function chainXorArr(b){for(let i=1;i<b.length;i++)b[i]^=b[i-1];}
-function modInverse(a,m){a=((a%m)+m)%m;for(let x=1;x<m;x++){if((a*x)%m===1)return x;}return 1;}
-function checksum(b){let s=0;for(let i=0;i<b.length;i++)s+=b[i];return s%65521;}
 
-/* ---------- metamorphic Lua decoder generator ---------- */
-function randName(used){
-  const letters='abcdefghijklmnopqrstuvwxyz';
+function bytesToCustomBase64(bytes, alphabet) {
+  let bin = '';
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  }
+  const std = btoa(bin);
+  if (alphabet === STD_B64) return std;
+  let out = '';
+  for (let i = 0; i < std.length; i++) {
+    const c = std[i];
+    if (c === '=') {
+      out += '=';
+    } else {
+      out += alphabet[STD_B64.indexOf(c)];
+    }
+  }
+  return out;
+}
+
+function strToBytes(str) { return new TextEncoder().encode(str); }
+function rnd(max) { return 1 + Math.floor(Math.random() * max); }
+function modInverse(a, m) {
+  a = ((a % m) + m) % m;
+  for (let x = 1; x < m; x++) {
+    if ((a * x) % m === 1) return x;
+  }
+  return 1;
+}
+function makePerm(size) {
+  const arr = Array.from({ length: size }, (_, i) => i);
+  for (let i = size - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function invertPerm(p) {
+  const inv = new Array(p.length);
+  for (let j = 0; j < p.length; j++) inv[p[j]] = j;
+  return inv;
+}
+
+/* ================= Forward Byte Transformations ================= */
+function xorArr(b, k) { for (let i = 0; i < b.length; i++) b[i] ^= k; }
+function addArr(b, k) { for (let i = 0; i < b.length; i++) b[i] = (b[i] + k) & 255; }
+function subArr(b, k) { for (let i = 0; i < b.length; i++) b[i] = (b[i] - k) & 255; }
+function reverseArr(b) { b.reverse(); }
+function swapPairsArr(b) { for (let i = 0; i + 1 < b.length; i += 2) { [b[i], b[i + 1]] = [b[i + 1], b[i]]; } }
+function rotateLeftArr(b, k) {
+  const n = b.length; if (n === 0) return b;
+  const kk = ((k % n) + n) % n;
+  const out = new Uint8Array(n);
+  for (let i = 0; i < n; i++) out[i] = b[(i + kk) % n];
+  return out;
+}
+function nibbleSwapArr(b) { for (let i = 0; i < b.length; i++) { const v = b[i]; b[i] = ((v & 0x0F) << 4) | ((v >> 4) & 0x0F); } }
+function rotl8(v, r) { let hi = v; for (let i = 0; i < r; i++) { const msb = hi >= 128 ? 1 : 0; hi = ((hi * 2) % 256) + msb; } return hi; }
+function bitRotArr(b, r) { for (let i = 0; i < b.length; i++) b[i] = rotl8(b[i], r); }
+function streamXor(b, seed) { let s = seed; for (let i = 0; i < b.length; i++) { s = (s * 25173 + 13849) % 65536; b[i] ^= (s % 256); } }
+function streamXor2(b, seed) { let s = seed; for (let i = 0; i < b.length; i++) { s = (s * 36969 + 11979) % 65536; b[i] ^= (s % 256); } }
+function streamXor3(b, seed) { let s = seed; for (let i = 0; i < b.length; i++) { s = (s * 16645 + 10139) % 65536; b[i] ^= (s % 256); } }
+function affineArr(b, m, a) { for (let i = 0; i < b.length; i++) b[i] = (b[i] * m + a) & 255; }
+function blockReverseArr(b, size) {
+  for (let i = 0; i + size <= b.length; i += size) {
+    let lo = i, hi = i + size - 1;
+    while (lo < hi) { [b[lo], b[hi]] = [b[hi], b[lo]]; lo++; hi--; }
+  }
+}
+function blockPermuteArr(b, size, perm) {
+  for (let i = 0; i + size <= b.length; i += size) {
+    const blk = b.slice(i, i + size);
+    for (let j = 0; j < size; j++) b[i + j] = blk[perm[j]];
+  }
+}
+function reverseBits8(v) { let r = 0; for (let i = 0; i < 8; i++) { r = (r << 1) | (v & 1); v >>= 1; } return r & 0xFF; }
+function bitReverseArr(b) { for (let i = 0; i < b.length; i++) b[i] = reverseBits8(b[i]); }
+function indexXorArr(b, k) { for (let i = 0; i < b.length; i++) b[i] ^= ((i * 7 + k) & 255); }
+function polyXorArr(b, k1, k2) { for (let i = 0; i < b.length; i++) b[i] ^= ((i * i * k1 + i * k2 + 19) & 255); }
+function sboxArr(b, sbox) { for (let i = 0; i < b.length; i++) b[i] = sbox[b[i]]; }
+function chainXorFwdArr(b) { for (let i = 1; i < b.length; i++) b[i] ^= b[i - 1]; }
+function chainXorBackArr(b) { for (let i = b.length - 2; i >= 0; i--) b[i] ^= b[i + 1]; }
+function weightedChecksum(b) {
+  let s = 0;
+  for (let i = 0; i < b.length; i++) s += b[i] * (((i * 31 + 17) % 251) + 1);
+  return s % 65521;
+}
+
+const LAYER_LABELS = {
+  XOR: 'XOR คีย์หลัก (Checksum Bound)',
+  ADD: 'บวกค่าคงที่ Mod 256',
+  SUB: 'ลบค่าคงที่ Mod 256',
+  REVERSE: 'กลับด้านอาร์เรย์ไบต์',
+  SWAPPAIRS: 'สลับคู่ไบต์ข้างเคียง',
+  ARRROT: 'หมุนตำแหน่งอาร์เรย์ (Array Rotation)',
+  NIBBLE: 'สลับนิบเบิล (Nibble Swap)',
+  BITROT: 'หมุนบิตต่อไบต์ (Bitwise Rotate)',
+  STREAM1: 'สตรีมคีย์ LCG-Alpha',
+  STREAM2: 'สตรีมคีย์ LCG-Beta',
+  STREAM3: 'สตรีมคีย์ LCG-Gamma',
+  AFFINE: 'การแปลงเชิงเส้น Affine Cipher',
+  BLOCKREV: 'กลับด้านข้อมูลระดับบล็อก',
+  BLOCKPERM: 'สลับตำแหน่งภายในบล็อก (Block Permutation)',
+  BITREV8: 'พลิกกลับ 8 บิต (Bit Mirror)',
+  IDXXOR: 'XOR อิงตำแหน่งเชิงเส้น',
+  POLYXOR: 'XOR อิงพหุนามกำลังสอง (Polynomial)',
+  SBOX: 'ตารางแทนค่าแบบไม่เชิงเส้น (S-Box)',
+  CHAINXOR_FWD: 'เชื่อมโซ่ CFB ไปข้างหน้า',
+  CHAINXOR_BACK: 'เชื่อมโซ่ CBC ย้อนกลับ'
+};
+
+function genParams(kind) {
+  switch (kind) {
+    case 'XOR': return { k: rnd(255) };
+    case 'ADD': return { k: rnd(255) };
+    case 'SUB': return { k: rnd(255) };
+    case 'REVERSE': return {};
+    case 'SWAPPAIRS': return {};
+    case 'ARRROT': return { k: rnd(99999) };
+    case 'NIBBLE': return {};
+    case 'BITROT': return { r: 1 + Math.floor(Math.random() * 7) };
+    case 'STREAM1': return { seed: rnd(65535) };
+    case 'STREAM2': return { seed: rnd(65535) };
+    case 'STREAM3': return { seed: rnd(65535) };
+    case 'AFFINE': { const m = 2 * rnd(127) - 1; return { m, a: rnd(255), minv: modInverse(m, 256) }; }
+    case 'BLOCKREV': return { size: 2 + Math.floor(Math.random() * 7) };
+    case 'BLOCKPERM': { const size = 3 + Math.floor(Math.random() * 6); const perm = makePerm(size); return { size, perm, inv: invertPerm(perm) }; }
+    case 'BITREV8': return {};
+    case 'IDXXOR': return { k: rnd(255) };
+    case 'POLYXOR': return { k1: rnd(127), k2: rnd(255) };
+    case 'SBOX': { const sbox = makePerm(256); return { sbox, inv: invertPerm(sbox) }; }
+    case 'CHAINXOR_FWD': return {};
+    case 'CHAINXOR_BACK': return {};
+  }
+}
+
+function applyLayer(bytes, kind, p) {
+  switch (kind) {
+    case 'XOR': xorArr(bytes, p.k); return bytes;
+    case 'ADD': addArr(bytes, p.k); return bytes;
+    case 'SUB': subArr(bytes, p.k); return bytes;
+    case 'REVERSE': reverseArr(bytes); return bytes;
+    case 'SWAPPAIRS': swapPairsArr(bytes); return bytes;
+    case 'ARRROT': return rotateLeftArr(bytes, p.k);
+    case 'NIBBLE': nibbleSwapArr(bytes); return bytes;
+    case 'BITROT': bitRotArr(bytes, p.r); return bytes;
+    case 'STREAM1': streamXor(bytes, p.seed); return bytes;
+    case 'STREAM2': streamXor2(bytes, p.seed); return bytes;
+    case 'STREAM3': streamXor3(bytes, p.seed); return bytes;
+    case 'AFFINE': affineArr(bytes, p.m, p.a); return bytes;
+    case 'BLOCKREV': blockReverseArr(bytes, p.size); return bytes;
+    case 'BLOCKPERM': blockPermuteArr(bytes, p.size, p.perm); return bytes;
+    case 'BITREV8': bitReverseArr(bytes); return bytes;
+    case 'IDXXOR': indexXorArr(bytes, p.k); return bytes;
+    case 'POLYXOR': polyXorArr(bytes, p.k1, p.k2); return bytes;
+    case 'SBOX': sboxArr(bytes, p.sbox); return bytes;
+    case 'CHAINXOR_FWD': chainXorFwdArr(bytes); return bytes;
+    case 'CHAINXOR_BACK': chainXorBackArr(bytes); return bytes;
+  }
+}
+
+const MANDATORY_MIDDLE = [
+  'ADD', 'SUB', 'REVERSE', 'SWAPPAIRS', 'ARRROT', 'NIBBLE', 'BITROT',
+  'STREAM1', 'STREAM2', 'STREAM3', 'AFFINE', 'BLOCKREV', 'BLOCKPERM',
+  'BITREV8', 'IDXXOR', 'POLYXOR', 'SBOX', 'CHAINXOR_BACK'
+];
+const BONUS_POOL = MANDATORY_MIDDLE.filter(k => k !== 'SBOX');
+
+/* ================= Metamorphic VM & Anti-Tamper Lua Generator ================= */
+function randName(used) {
+  const prefixes = ['_l', '_I', '_O', '_0', '__', '_x', '_v', '_z'];
+  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_';
   let name;
-  do{
-    const len=2+Math.floor(Math.random()*4);
-    name='_'+Array.from({length:len},()=>letters[Math.floor(Math.random()*letters.length)]).join('');
-  }while(used.has(name));
+  do {
+    const p = prefixes[Math.floor(Math.random() * prefixes.length)];
+    const len = 3 + Math.floor(Math.random() * 5);
+    name = p + Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  } while (used.has(name));
   used.add(name);
   return name;
 }
-function makeNames(){
-  const used=new Set();
-  const keys=['X','D','RL','s','n','t','t2','out','p','run','st','v','lo','hi','i','j','m','cs','stv','H','BC','pc','ins'];
-  const N={};
-  keys.forEach(k=>N[k]=randName(used));
+
+function makeNames() {
+  const used = new Set();
+  const keys = [
+    'X', 'D', 'RL', 's', 'n', 't', 't2', 'out', 'p', 'run', 'st', 'v',
+    'lo', 'hi', 'i', 'j', 'm', 'cs', 'z', 'H', 'BC', 'pc', 'ins',
+    'env', 'decStr', 'vmKey', 'state', 'chk', 'fnLoad', 'fnChar', 'fnByte', 'fnConcat'
+  ];
+  const N = {};
+  keys.forEach(k => N[k] = randName(used));
   return N;
 }
-function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
-function randState(used){
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function randState(used) {
   let s;
-  do{s=100+Math.floor(Math.random()*89899);}while(used.has(s));
+  do { s = 1000 + Math.floor(Math.random() * 88000); } while (used.has(s));
   used.add(s);
   return s;
 }
-// VM-based obfuscation (Luraph-style): the 18 decode steps are NOT written as inline
-// Lua statements anymore. Instead each distinct operation becomes a generic opcode
-// HANDLER (stored in a dispatch table under a random numeric id), and the actual
-// 18-step program becomes a BYTECODE array of {opcode,operand,operand} entries.
-// A tiny interpreter loop reads the bytecode array and calls H[op](a,b) for each
-// instruction. Several handler ids are reused for repeated operations (e.g. "xor
-// with key" is used 3 times with 3 different keys) and a handful of extra opcode
-// ids are defined but never referenced by the bytecode (dead opcodes), so reading
-// the handler table alone does not reveal which ops are real, how many actually
-// run, or in what order — that information only exists inside the bytecode table.
-function buildVM(N,used,keys){
-  const usedIds=new Set();
-  const kinds=['CHAINXORINV','IDXXOR','BITREV','STREAM2','BLOCKREV','AFFINEINV','XORK','REVERSE','ADDK','STREAM1','BITROT','NIBBLE','ARRROT','SWAPPAIRS','SUBK'];
-  const id={};
-  kinds.forEach(k=>{id[k]=randState(usedIds);});
-  const H={
-    CHAINXORINV:'function() for '+N.i+'='+N.n+',2,-1 do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+N.t+'['+N.i+'-1]) end end',
-    IDXXOR:'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],(('+N.i+'-1)*7+a)%256) end end',
-    BITREV:'function() for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] local '+N.m+'=0 for '+N.j+'=1,8 do '+N.m+'='+N.m+'*2+('+N.v+'%2) '+N.v+'=('+N.v+'-'+N.v+'%2)/2 end '+N.t+'['+N.i+']='+N.m+' end end',
-    STREAM2:'function(a) local '+N.st+'=a for '+N.i+'=1,'+N.n+' do '+N.st+'=('+N.st+'*36969+11979)%65536 '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+N.st+'%256) end end',
-    BLOCKREV:'function(a) local '+N.i+'=1 while '+N.i+'+a-1<='+N.n+' do local '+N.lo+','+N.hi+'='+N.i+','+N.i+'+a-1 while '+N.lo+'<'+N.hi+' do local '+N.v+'='+N.t+'['+N.lo+'];'+N.t+'['+N.lo+']='+N.t+'['+N.hi+'];'+N.t+'['+N.hi+']='+N.v+';'+N.lo+'='+N.lo+'+1;'+N.hi+'='+N.hi+'-1 end '+N.i+'='+N.i+'+a end end',
-    AFFINEINV:'function(a,b) for '+N.i+'=1,'+N.n+' do local '+N.v+'=('+N.t+'['+N.i+']-a)%256 '+N.t+'['+N.i+']=('+N.v+'*b)%256 end end',
-    XORK:'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],a) end end',
-    REVERSE:'function() local '+N.lo+','+N.hi+'=1,'+N.n+' while '+N.lo+'<'+N.hi+' do local '+N.v+'='+N.t+'['+N.lo+'];'+N.t+'['+N.lo+']='+N.t+'['+N.hi+'];'+N.t+'['+N.hi+']='+N.v+';'+N.lo+'='+N.lo+'+1;'+N.hi+'='+N.hi+'-1 end end',
-    ADDK:'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']=('+N.t+'['+N.i+']+a)%256 end end',
-    STREAM1:'function(a) local '+N.st+'=a for '+N.i+'=1,'+N.n+' do '+N.st+'=('+N.st+'*25173+13849)%65536 '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+N.st+'%256) end end',
-    BITROT:'function(a) for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] for '+N.j+'=1,a do local '+N.m+'=('+N.v+'>=128) and 1 or 0 '+N.v+'=('+N.v+'*2)%256+'+N.m+' end '+N.t+'['+N.i+']='+N.v+' end end',
-    NIBBLE:'function() for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] local '+N.lo+'='+N.v+'%16 '+N.t+'['+N.i+']='+N.lo+'*16+('+N.v+'-'+N.lo+')/16 end end',
-    ARRROT:'function(a) '+N.t+'='+N.RL+'('+N.t+','+N.n+',('+N.n+'-a)%'+N.n+') end',
-    SWAPPAIRS:'function() for '+N.i+'=1,'+N.n+'-1,2 do local '+N.v+'='+N.t+'['+N.i+'];'+N.t+'['+N.i+']='+N.t+'['+N.i+'+1];'+N.t+'['+N.i+'+1]='+N.v+' end end',
-    SUBK:'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']=('+N.t+'['+N.i+']-a)%256 end end'
-  };
-  const shift='((('+keys.k4+')%'+N.n+')+'+N.n+')%'+N.n;
-  const finalKey='((((' +keys.k1+')+('+N.cs+'-('+keys.expectedSum+')))%256)+256)%256';
-  const BC=[
-    ['CHAINXORINV'],['IDXXOR',keys.k12],['BITREV'],['STREAM2',keys.k11],['BLOCKREV',4],
-    ['AFFINEINV',keys.k10,keys.k9inv],['XORK',keys.k8],['REVERSE'],['ADDK',keys.k7],['STREAM1',keys.k6],
-    ['BITROT',8-keys.k5],['NIBBLE'],['ARRROT',shift],['SWAPPAIRS'],['XORK',keys.k3],
-    ['REVERSE'],['SUBK',keys.k2],['XORK',finalKey]
-  ];
-  const decoyCount=4+Math.floor(Math.random()*3);
-  const decoyLines=[];
-  for(let k=0;k<decoyCount;k++){
-    const did=randState(usedIds);
-    const z=randName(used);
-    decoyLines.push(N.H+'['+did+']=function(a) local '+z+'=((a or 1)*2) if '+z+'==9999999 then return '+z+' end end\n');
+
+// Encodes sensitive string literals (like "loadstring", "string", "char") as XORed byte tables
+function encodeLuaString(str, key) {
+  const bytes = [];
+  for (let i = 0; i < str.length; i++) {
+    bytes.push(str.charCodeAt(i) ^ ((key + i * 13) & 255));
   }
-  const handlerLines=kinds.map(k=>N.H+'['+id[k]+']='+H[k]+'\n');
-  const allLines=shuffle(handlerLines.concat(decoyLines));
-  let out='local '+N.H+'={}\n';
-  allLines.forEach(l=>{out+=l;});
-  out+='local '+N.BC+'={';
-  out+=BC.map(e=>{const parts=[id[e[0]]].concat(e.slice(1));return '{'+parts.join(',')+'}';}).join(',');
-  out+='}\n';
-  out+='for '+N.pc+'=1,#'+N.BC+' do local '+N.ins+'='+N.BC+'['+N.pc+'] '+N.H+'['+N.ins+'[1]]('+N.ins+'[2],'+N.ins+'[3]) end\n';
-  return out;
+  return '{' + bytes.join(',') + '}';
 }
 
-// Control-flow flattening: turns a fixed sequence of Lua statement-blocks into a
-// while/if-elseif "state machine" whose branches are written in a shuffled,
-// non-sequential order. Real transitions still run in the exact original order
-// (correctness is untouched); a handful of unreachable decoy branches (fake
-// states that are never assigned to the state var) are mixed in so that simply
-// reading the source top-to-bottom no longer reveals which steps really run,
-// or in what order, or even how many of the visible branches are real.
-function buildDispatcher(N, used, steps, decoyCount){
-  const usedIds=new Set();
-  const ids=steps.map(()=>randState(usedIds));
-  const ENDID=randState(usedIds);
-  const decoys=[];
-  for(let k=0;k<decoyCount;k++){
-    decoys.push({id:randState(usedIds), code:junkLine(used)});
+function handlerBody(kind, N) {
+  switch (kind) {
+    case 'XOR': return `function(a) for ${N.i}=1,${N.n} do ${N.t}[${N.i}]=${N.X}(${N.t}[${N.i}],a) end end`;
+    case 'ADD_DEC': return `function(a) for ${N.i}=1,${N.n} do ${N.t}[${N.i}]=(${N.t}[${N.i}]-a)%256 end end`;
+    case 'SUB_DEC': return `function(a) for ${N.i}=1,${N.n} do ${N.t}[${N.i}]=(${N.t}[${N.i}]+a)%256 end end`;
+    case 'REVERSE': return `function() local ${N.lo},${N.hi}=1,${N.n} while ${N.lo}<${N.hi} do local ${N.v}=${N.t}[${N.lo}];${N.t}[${N.lo}]=${N.t}[${N.hi}];${N.t}[${N.hi}]=${N.v};${N.lo}=${N.lo}+1;${N.hi}=${N.hi}-1 end end`;
+    case 'SWAPPAIRS': return `function() for ${N.i}=1,${N.n}-1,2 do local ${N.v}=${N.t}[${N.i}];${N.t}[${N.i}]=${N.t}[${N.i}+1];${N.t}[${N.i}+1]=${N.v} end end`;
+    case 'ARRROT': return `function(a) if ${N.n}>0 then ${N.t}=${N.RL}(${N.t},${N.n},(${N.n}-a)%${N.n}) end end`;
+    case 'NIBBLE': return `function() for ${N.i}=1,${N.n} do local ${N.v}=${N.t}[${N.i}] local ${N.lo}=${N.v}%16 ${N.t}[${N.i}]=${N.lo}*16+(${N.v}-${N.lo})/16 end end`;
+    case 'BITROT': return `function(a) for ${N.i}=1,${N.n} do local ${N.v}=${N.t}[${N.i}] for ${N.j}=1,a do local ${N.m}=(${N.v}>=128) and 1 or 0 ${N.v}=(${N.v}*2)%256+${N.m} end ${N.t}[${N.i}]=${N.v} end end`;
+    case 'STREAM1': return `function(a) local ${N.st}=a for ${N.i}=1,${N.n} do ${N.st}=(${N.st}*25173+13849)%65536 ${N.t}[${N.i}]=${N.X}(${N.t}[${N.i}],${N.st}%256) end end`;
+    case 'STREAM2': return `function(a) local ${N.st}=a for ${N.i}=1,${N.n} do ${N.st}=(${N.st}*36969+11979)%65536 ${N.t}[${N.i}]=${N.X}(${N.t}[${N.i}],${N.st}%256) end end`;
+    case 'STREAM3': return `function(a) local ${N.st}=a for ${N.i}=1,${N.n} do ${N.st}=(${N.st}*16645+10139)%65536 ${N.t}[${N.i}]=${N.X}(${N.t}[${N.i}],${N.st}%256) end end`;
+    case 'AFFINEINV': return `function(a,b) for ${N.i}=1,${N.n} do local ${N.v}=(${N.t}[${N.i}]-a)%256 ${N.t}[${N.i}]=(${N.v}*b)%256 end end`;
+    case 'BLOCKREV': return `function(a) local ${N.i}=1 while ${N.i}+a-1<=${N.n} do local ${N.lo},${N.hi}=${N.i},${N.i}+a-1 while ${N.lo}<${N.hi} do local ${N.v}=${N.t}[${N.lo}];${N.t}[${N.lo}]=${N.t}[${N.hi}];${N.t}[${N.hi}]=${N.v};${N.lo}=${N.lo}+1;${N.hi}=${N.hi}-1 end ${N.i}=${N.i}+a end end`;
+    case 'BLOCKPERMINV': return `function(a,b) local ${N.i}=1 while ${N.i}+b-1<=${N.n} do local ${N.t2}={} for ${N.j}=1,b do ${N.t2}[${N.j}]=${N.t}[${N.i}+${N.j}-1] end for ${N.j}=1,b do ${N.t}[${N.i}+${N.j}-1]=${N.t2}[a[${N.j}]] end ${N.i}=${N.i}+b end end`;
+    case 'BITREV8': return `function() for ${N.i}=1,${N.n} do local ${N.v}=${N.t}[${N.i}] local ${N.m}=0 for ${N.j}=1,8 do ${N.m}=${N.m}*2+(${N.v}%2) ${N.v}=(${N.v}-${N.v}%2)/2 end ${N.t}[${N.i}]=${N.m} end end`;
+    case 'IDXXOR': return `function(a) for ${N.i}=1,${N.n} do ${N.t}[${N.i}]=${N.X}(${N.t}[${N.i}],((${N.i}-1)*7+a)%256) end end`;
+    case 'POLYXOR': return `function(a,b) for ${N.i}=1,${N.n} do local ${N.v}=${N.i}-1 ${N.t}[${N.i}]=${N.X}(${N.t}[${N.i}],(${N.v}*${N.v}*a+${N.v}*b+19)%256) end end`;
+    case 'SBOXINV': return `function(a) for ${N.i}=1,${N.n} do ${N.t}[${N.i}]=a[${N.t}[${N.i}]+1] end end`;
+    case 'CHAINXORINV_FWD': return `function() for ${N.i}=${N.n},2,-1 do ${N.t}[${N.i}]=${N.X}(${N.t}[${N.i}],${N.t}[${N.i}-1]) end end`;
+    case 'CHAINXORINV_BACK': return `function() for ${N.i}=1,${N.n}-1 do ${N.t}[${N.i}]=${N.X}(${N.t}[${N.i}],${N.t}[${N.i}+1]) end end`;
+    case 'NOOP': return `function(a,b) local ${N.z}=((a or 1)*3+(b or 2)) if ${N.z}==-999999 then return ${N.z} end end`;
   }
-  const branches=steps.map((code,idx)=>({
-    id:ids[idx],
-    code,
-    next: idx+1<steps.length?ids[idx+1]:ENDID
-  })).concat(decoys.map(d=>({id:d.id,code:d.code,next:null})));
-  shuffle(branches);
-  let out='local '+N.stv+'='+ids[0]+'\n';
-  out+='while '+N.stv+'~='+ENDID+' do\n';
-  branches.forEach((b,i)=>{
-    out+=(i===0?'if ':'elseif ')+N.stv+'=='+b.id+' then\n'+b.code+'\n';
-    out+=(b.next!==null? (N.stv+'='+b.next+'\n') : '');
+}
+
+function decodeInstr(step, N, finalKeyExpr) {
+  const { kind, p } = step;
+  switch (kind) {
+    case 'XOR': return { h: 'XOR', ops: [finalKeyExpr] };
+    case 'ADD': return { h: 'ADD_DEC', ops: [String(p.k)] };
+    case 'SUB': return { h: 'SUB_DEC', ops: [String(p.k)] };
+    case 'REVERSE': return { h: 'REVERSE', ops: [] };
+    case 'SWAPPAIRS': return { h: 'SWAPPAIRS', ops: [] };
+    case 'ARRROT': { const kk = `(${N.n}>0 and (((${p.k})%${N.n})+${N.n})%${N.n} or 0)`; return { h: 'ARRROT', ops: [kk] }; }
+    case 'NIBBLE': return { h: 'NIBBLE', ops: [] };
+    case 'BITROT': return { h: 'BITROT', ops: [String(8 - p.r)] };
+    case 'STREAM1': return { h: 'STREAM1', ops: [String(p.seed)] };
+    case 'STREAM2': return { h: 'STREAM2', ops: [String(p.seed)] };
+    case 'STREAM3': return { h: 'STREAM3', ops: [String(p.seed)] };
+    case 'AFFINE': return { h: 'AFFINEINV', ops: [String(p.a), String(p.minv)] };
+    case 'BLOCKREV': return { h: 'BLOCKREV', ops: [String(p.size)] };
+    case 'BLOCKPERM': { const lit = '{' + p.inv.map(x => x + 1).join(',') + '}'; return { h: 'BLOCKPERMINV', ops: [lit, String(p.size)] }; }
+    case 'BITREV8': return { h: 'BITREV8', ops: [] };
+    case 'IDXXOR': return { h: 'IDXXOR', ops: [String(p.k)] };
+    case 'POLYXOR': return { h: 'POLYXOR', ops: [String(p.k1), String(p.k2)] };
+    case 'SBOX': { const lit = '{' + p.inv.join(',') + '}'; return { h: 'SBOXINV', ops: [lit] }; }
+    case 'CHAINXOR_FWD': return { h: 'CHAINXORINV_FWD', ops: [] };
+    case 'CHAINXOR_BACK': return { h: 'CHAINXORINV_BACK', ops: [] };
+  }
+}
+
+function splitB64(str) {
+  const parts = 4 + Math.floor(Math.random() * 5); // 4-8 pieces
+  const bounds = [0];
+  for (let i = 1; i < parts; i++) bounds.push(Math.floor(str.length * i / parts));
+  bounds.push(str.length);
+  const chunks = [];
+  for (let i = 0; i < parts; i++) chunks.push(str.slice(bounds[i], bounds[i + 1]));
+  return chunks;
+}
+
+function junkLine(used) {
+  const a = randName(used), b = rnd(9000) + 100;
+  // Opaque predicates that always evaluate deterministically but look like real checks
+  const variants = [
+    `local ${a}=(${b}*${b}+${b})%2 if ${a}~=0 then while true do end end`,
+    `local ${a}=(${b}*7)%14 if ${a}~=0 and ${a}~=7 then error("") end`,
+    `local ${a}=#${Array.from({ length: 3 + Math.floor(Math.random() * 5) }, () => 'x').join('')} if ${a}>99 then return nil end`,
+  ];
+  return variants[Math.floor(Math.random() * variants.length)];
+}
+
+// Builds the VM with Encrypted Opcode IDs (Rolling XOR Key) & Control Flow State Machine
+function buildVM(N, used, encodeSeq, finalKeyExpr, useHeavyVM) {
+  const usedIds = new Set();
+  const neededH = new Set();
+  const bcReal = [];
+
+  for (let i = encodeSeq.length - 1; i >= 0; i--) {
+    const d = decodeInstr(encodeSeq[i], N, finalKeyExpr);
+    neededH.add(d.h);
+    bcReal.push([d.h, ...d.ops]);
+  }
+  neededH.add('NOOP');
+
+  const id = {};
+  neededH.forEach(h => { id[h] = randState(usedIds); });
+
+  // Static dead handlers
+  const decoyCount = useHeavyVM ? (8 + Math.floor(Math.random() * 6)) : 4;
+  const decoyLines = [];
+  for (let k = 0; k < decoyCount; k++) {
+    const did = randState(usedIds);
+    const zz = randName(used);
+    decoyLines.push(`${N.H}[${did}]=function(a,b) local ${zz}=((a or 1)+(b or 2))*3 if ${zz}==-888888 then return ${zz} end end`);
+  }
+
+  const handlerLines = [...neededH].map(h => `${N.H}[${id[h]}]=${handlerBody(h, N)}`);
+  const allLines = shuffle(handlerLines.concat(decoyLines));
+
+  // Randomize instruction tuple slot positions
+  const order = shuffle([0, 1, 2]);
+  const opSlot = order.indexOf(0) + 1;
+  const aSlot = order.indexOf(1) + 1;
+  const bSlot = order.indexOf(2) + 1;
+
+  // Prepare raw instruction list with dynamic NOOP injections
+  const rawInsts = bcReal.map(e => ({ opId: id[e[0]], a: e[1], b: e[2] }));
+  const noopCount = useHeavyVM ? (10 + Math.floor(Math.random() * 8)) : 5;
+  for (let k = 0; k < noopCount; k++) {
+    const pos = Math.floor(Math.random() * (rawInsts.length + 1));
+    rawInsts.splice(pos, 0, { opId: id['NOOP'], a: String(rnd(90000)), b: String(rnd(90000)) });
+  }
+
+  // Encrypt the Opcode IDs using a Rolling Key so static analysis cannot read the opcode sequence
+  const initialVmKey = rnd(50000) + 1000;
+  let curKey = initialVmKey;
+
+  const bcStrings = rawInsts.map(inst => {
+    const encOp = inst.opId ^ curKey;
+    curKey = (curKey * 13 + 7) % 65536;
+    const roles = [String(encOp), inst.a !== undefined ? inst.a : '0', inst.b !== undefined ? inst.b : '0'];
+    return '{' + order.map(r => roles[r]).join(',') + '}';
   });
-  out+='end\n';
-  out+='end\n';
-  return out;
-}
-function junkLine(used){
-  const a=randName(used),b=rnd(9000)+100;
-  const variants=[
-    'local '+a+'='+b+' if '+a+'<0 then error("x") end',
-    'local '+a+'=('+b+'*2)%251 if '+a+'==70000 then return nil end',
-    'local '+a+'=string.len("'+Array.from({length:4+Math.floor(Math.random()*4)},()=>'x').join('')+'") if '+a+'>999 then return nil end',
-  ];
-  return variants[Math.floor(Math.random()*variants.length)];
-}
 
-function luaWrap(b64,keys){
-  const N=makeNames();
-  const used=new Set(Object.values(N));
-  const J=()=>junkLine(used)+'\n';
-  let out='';
-  out+='local function '+N.X+'(a,b) local r,p=0,1 while a>0 or b>0 do local da,db=a%2,b%2 if da~=db then r=r+p end a=(a-da)/2;b=(b-db)/2;p=p*2 end return r end\n';
-  out+="local function "+N.D+"(a) local "+N.m+"='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/' a=a:gsub('[^'.."+N.m+"..'=]','') return (a:gsub('.',function(x) if x=='=' then return '' end local f="+N.m+":find(x,1,true)-1 local r='' for i=6,1,-1 do r=r..(f%2^i-f%2^(i-1)>0 and '1' or '0') end return r end):gsub('%d%d%d?%d?%d?%d?%d?%d?',function(x) if #x~=8 then return '' end local c=0 for i=1,8 do c=c+(x:sub(i,i)=='1' and 2^(8-i) or 0) end return string.char(c) end)) end\n";
-  out+='local function '+N.RL+'(t,n,k) local kk=((k%n)+n)%n local out={} for j=1,n do out[j]=t[((j-1+kk)%n)+1] end return out end\n';
-  out+=J();
-  out+='local '+N.s+'='+N.D+'("'+b64+'")\n';
-  out+='local '+N.n+'=#'+N.s+'\n';
-  out+='local '+N.t+'={}\n';
-  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.s+':byte('+N.i+') end\n';
-  out+=J();
-  // integrity check: sum of raw decoded bytes, folded into the final xor key below
-  out+='local '+N.cs+'=0\n';
-  out+='for '+N.i+'=1,'+N.n+' do '+N.cs+'='+N.cs+'+'+N.t+'['+N.i+'] end\n';
-  out+=N.cs+'=('+N.cs+')%65521\n';
-  out+=J();
-  // 18 ขั้นตอนถอดรหัสทั้งหมดรันผ่าน VM จำลอง (opcode table + bytecode array + interpreter loop)
-  // ดูรายละเอียดกลไกที่คอมเมนต์เหนือฟังก์ชัน buildVM() ด้านบน
-  out+=buildVM(N,used,keys);
-  out+=J();
-  out+='local '+N.out+'={}\n';
-  out+='for '+N.i+'=1,'+N.n+' do '+N.out+'['+N.i+']=string.char('+N.t+'['+N.i+']) end\n';
-  out+='local '+N.p+'=table.concat('+N.out+')\n';
-  out+='local '+N.run+'=load or loadstring\n';
-  out+='return '+N.run+'('+N.p+')()';
+  let out = `local ${N.H}={}\n`;
+  allLines.forEach(l => { out += l + '\n'; });
+  out += `local ${N.BC}={${bcStrings.join(',')}}\n`;
+  out += `local ${N.vmKey}=${initialVmKey}\n`;
+  out += `local ${N.pc}=1\n`;
+  // Control Flow Flattening loop inside VM
+  out += `while ${N.pc}<=#${N.BC} do `;
+  out += `local ${N.ins}=${N.BC}[${N.pc}] `;
+  out += `local ${N.v}=${N.X}(${N.ins}[${opSlot}],${N.vmKey}) `;
+  out += `${N.vmKey}=(${N.vmKey}*13+7)%65536 `;
+  out += `${N.H}[${N.v}](${N.ins}[${aSlot}],${N.ins}[${bSlot}]) `;
+  out += `${N.pc}=${N.pc}+1 `;
+  out += `end\n`;
+
   return out;
 }
 
-/* ---------- main obfuscate pipeline ---------- */
-async function obfuscate(code){
-  let bytes=strToBytes(code);
-  const keys={
-    k1:rnd(255),k2:rnd(255),k3:rnd(255),k4:rnd(99999),
-    k5:1+Math.floor(Math.random()*7),k6:rnd(65535),k7:rnd(255),k8:rnd(255),
-    k9:2*rnd(127)-1,k10:rnd(255),k11:rnd(65535),k12:rnd(255)
+function luaWrap(b64, encodeSeq, keys, options) {
+  const N = makeNames();
+  const used = new Set(Object.values(N));
+  const J = () => junkLine(used) + '\n';
+  const strKey = rnd(200) + 15;
+
+  let out = `-- Protected by Roblox Lua Obfuscator Pro (VM v2.5)\n`;
+  out += `return (function(...)\n`;
+
+  // Bitwise XOR helper (pure arithmetic, 100% compatible with Luau & Lua 5.1)
+  out += `local function ${N.X}(a,b) local r,p=0,1 while a>0 or b>0 do local da,db=a%2,b%2 if da~=db then r=r+p end a=(a-da)/2;b=(b-db)/2;p=p*2 end return r end\n`;
+
+  // String decoder helper for hiding environment & global names
+  out += `local function ${N.decStr}(t) local r={} for i=1,#t do r[i]=string.char(${N.X}(t[i],(${strKey}+(i-1)*13)%256)) end return table.concat(r) end\n`;
+
+  // Anti-Hook & Environment Integrity Guard
+  if (options.antiHook) {
+    const sLoad = encodeLuaString('loadstring', strKey);
+    const sLoad52 = encodeLuaString('load', strKey);
+    const sChar = encodeLuaString('char', strKey);
+    const sByte = encodeLuaString('byte', strKey);
+    const sConcat = encodeLuaString('concat', strKey);
+    const sPcall = encodeLuaString('pcall', strKey);
+    const sString = encodeLuaString('string', strKey);
+    const sTable = encodeLuaString('table', strKey);
+    const sDebug = encodeLuaString('debug', strKey);
+    const sInfo = encodeLuaString('info', strKey);
+
+    out += `local ${N.env}=(getfenv and getfenv()) or _ENV or _G\n`;
+    out += `local ${N.fnLoad}=${N.env}[${N.decStr}(${sLoad})] or ${N.env}[${N.decStr}(${sLoad52})]\n`;
+    out += `local ${N.fnChar}=${N.env}[${N.decStr}(${sString})][${N.decStr}(${sChar})]\n`;
+    out += `local ${N.fnByte}=${N.env}[${N.decStr}(${sString})][${N.decStr}(${sByte})]\n`;
+    out += `local ${N.fnConcat}=${N.env}[${N.decStr}(${sTable})][${N.decStr}(${sConcat})]\n`;
+    out += `local ${N.chk}=${N.env}[${N.decStr}(${sPcall})]\n`;
+
+    // Verify native C-closure integrity in Luau (debug.info(fn, "s") == "[C]")
+    out += `if ${N.env}[${N.decStr}(${sDebug})] and ${N.env}[${N.decStr}(${sDebug})][${N.decStr}(${sInfo})] then `;
+    out += `local _di=${N.env}[${N.decStr}(${sDebug})][${N.decStr}(${sInfo})] `;
+    out += `if _di(${N.fnChar},"s")~="[C]" or _di(${N.fnByte},"s")~="[C]" or _di(${N.fnConcat},"s")~="[C]" then while true do end end `;
+    out += `end\n`;
+    out += `if type(${N.fnLoad})~="function" or type(${N.chk})~="function" then return nil end\n`;
+  } else {
+    out += `local ${N.fnLoad}=loadstring or load\n`;
+    out += `local ${N.fnChar}=string.char\n`;
+    out += `local ${N.fnByte}=string.byte\n`;
+    out += `local ${N.fnConcat}=table.concat\n`;
+  }
+
+  // Polymorphic Base64 Decoder
+  const b64AlphaEncoded = encodeLuaString(keys.alphabet, strKey);
+  out += `local function ${N.D}(a) local ${N.m}=${N.decStr}(${b64AlphaEncoded}) a=a:gsub('[^'..${N.m}..'=]','') return (a:gsub('.',function(x) if x=='=' then return '' end local f=${N.m}:find(x,1,true)-1 local r='' for i=6,1,-1 do r=r..(f%2^i-f%2^(i-1)>0 and '1' or '0') end return r end):gsub('%d%d%d?%d?%d?%d?%d?%d?',function(x) if #x~=8 then return '' end local c=0 for i=1,8 do c=c+(x:sub(i,i)=='1' and 2^(8-i) or 0) end return ${N.fnChar}(c) end)) end\n`;
+
+  // Array Rotate Helper
+  out += `local function ${N.RL}(t,n,k) if n==0 then return t end local kk=((k%n)+n)%n local out={} for j=1,n do out[j]=t[((j-1+kk)%n)+1] end return out end\n`;
+  out += J();
+
+  // Split & Shuffle Payload Chunks
+  const chunks = splitB64(b64);
+  const chunkNames = chunks.map(() => randName(used));
+  const declOrder = shuffle(chunkNames.map((_, i) => i));
+  declOrder.forEach(i => { out += `local ${chunkNames[i]}="${chunks[i]}"\n`; });
+
+  out += `local ${N.s}=${N.D}(${chunkNames.join('..')})\n`;
+  out += `local ${N.n}=#${N.s}\n`;
+  out += `local ${N.t}={}\n`;
+  out += `for ${N.i}=1,${N.n} do ${N.t}[${N.i}]=${N.fnByte}(${N.s},${N.i}) end\n`;
+  out += J();
+
+  // Weighted Integrity Checksum bound to final XOR key
+  out += `local ${N.cs}=0\n`;
+  out += `for ${N.i}=1,${N.n} do ${N.cs}=${N.cs}+${N.t}[${N.i}]*((((${N.i}-1)*31+17)%251)+1) end\n`;
+  out += `${N.cs}=(${N.cs})%65521\n`;
+  out += J();
+
+  const finalKeyExpr = `((((${keys.k1})+(${N.cs}-(${keys.expectedSum})))%256)+256)%256`;
+
+  // Execute VM
+  out += buildVM(N, used, encodeSeq, finalKeyExpr, options.heavyVM);
+  out += J();
+
+  // Reconstruct & Execute Payload
+  out += `local ${N.out}={}\n`;
+  out += `for ${N.i}=1,${N.n} do ${N.out}[${N.i}]=${N.fnChar}(${N.t}[${N.i}]) end\n`;
+  out += `local ${N.p}=${N.fnConcat}(${N.out})\n`;
+  out += `local ${N.run}=${N.fnLoad}(${N.p})\n`;
+  out += `if ${N.run} then return ${N.run}(...) end\n`;
+  out += `end)(...)`;
+
+  return out;
+}
+
+/* ================= Main Obfuscation Pipeline ================= */
+async function obfuscate(code, options) {
+  let bytes = strToBytes(code).slice();
+  const k1 = rnd(255);
+  const alphabet = options.customB64 ? generateCustomAlphabet() : STD_B64;
+
+  let middle = MANDATORY_MIDDLE.map(kind => ({ kind, p: genParams(kind) }));
+  const bonusCount = options.heavyVM ? (8 + Math.floor(Math.random() * 6)) : (4 + Math.floor(Math.random() * 3));
+  for (let i = 0; i < bonusCount; i++) {
+    const kind = BONUS_POOL[Math.floor(Math.random() * BONUS_POOL.length)];
+    middle.push({ kind, p: genParams(kind) });
+  }
+  shuffle(middle);
+
+  const seq = [{ kind: 'XOR', p: { k: k1 } }, ...middle, { kind: 'CHAINXOR_FWD', p: {} }];
+
+  barsEl.innerHTML = '';
+  seq.forEach(() => {
+    const s = document.createElement('span');
+    s.className = 'flex-1 min-w-[6px] h-1.5 rounded-full bg-surface2 transition-colors duration-200';
+    barsEl.appendChild(s);
+  });
+
+  const counters = {};
+  const dispNames = seq.map(step => {
+    counters[step.kind] = (counters[step.kind] || 0) + 1;
+    const base = LAYER_LABELS[step.kind];
+    return counters[step.kind] > 1 ? base + ' #' + counters[step.kind] : base;
+  });
+
+  for (let i = 0; i < seq.length; i++) {
+    bytes = applyLayer(bytes, seq[i].kind, seq[i].p);
+    barsEl.children[i].classList.remove('bg-surface2');
+    barsEl.children[i].classList.add('bg-accent2');
+    $('status').textContent = `กำลังเข้ารหัสชั้นที่ ${i + 1}/${seq.length}: ${dispNames[i]}...`;
+    await new Promise(r => setTimeout(r, 12));
+  }
+
+  const expectedSum = weightedChecksum(bytes);
+  const b64 = bytesToCustomBase64(bytes, alphabet);
+  const lua = luaWrap(b64, seq, { k1, expectedSum, alphabet }, options);
+
+  return { lua, layerCount: seq.length };
+}
+
+$('runBtn').addEventListener('click', async () => {
+  const code = $('input').value;
+  if (!code.trim()) {
+    $('status').textContent = '⚠️ กรุณาวางโค้ด Lua หรือเลือกไฟล์ก่อนเข้ารหัส';
+    $('status').className = 'text-xs sm:text-sm text-rose-400 font-medium';
+    return;
+  }
+
+  $('status').className = 'text-xs sm:text-sm text-slate-300';
+  $('runBtn').disabled = true;
+
+  const options = {
+    antiHook: $('optAntiHook').checked,
+    customB64: $('optCustomB64').checked,
+    heavyVM: $('optHeavyVM').checked
   };
-  keys.k9inv=modInverse(keys.k9,256);
-  const names=[
-    'XOR ชั้นที่ 1','บวกค่าคงที่','สลับลำดับไบต์ (รอบ 1)','XOR ชั้นที่ 2','สลับคู่ไบต์',
-    'หมุนตำแหน่งอาร์เรย์','สลับนิบเบิล','หมุนบิตต่อไบต์','สตรีมคีย์ XOR (LCG รอบ 1)',
-    'ลบค่าคงที่','สลับลำดับไบต์ (รอบ 2)','XOR ชั้นที่ 3',
-    'แปลงแบบอะฟฟีน mod 256','สลับบล็อก (ขนาด 4)','สตรีมคีย์ XOR (LCG รอบ 2)','พลิกบิตต่อไบต์',
-    'XOR อิงตำแหน่งไบต์','เชื่อมโซ่ XOR ต่อเนื่อง (CFB)'
-  ];
-  const steps=[
-    ()=>xorArr(bytes,keys.k1),
-    ()=>addArr(bytes,keys.k2),
-    ()=>reverseArr(bytes),
-    ()=>xorArr(bytes,keys.k3),
-    ()=>swapPairsArr(bytes),
-    ()=>{bytes=rotateLeftArr(bytes,keys.k4);},
-    ()=>nibbleSwapArr(bytes),
-    ()=>bitRotArr(bytes,keys.k5),
-    ()=>streamXor(bytes,keys.k6),
-    ()=>subArr(bytes,keys.k7),
-    ()=>reverseArr(bytes),
-    ()=>xorArr(bytes,keys.k8),
-    ()=>affineArr(bytes,keys.k9,keys.k10),
-    ()=>blockReverseArr(bytes,4),
-    ()=>streamXor2(bytes,keys.k11),
-    ()=>bitReverseArr(bytes),
-    ()=>indexXorArr(bytes,keys.k12),
-    ()=>chainXorArr(bytes),
-  ];
-  for(let i=0;i<LAYER_COUNT;i++){
-    steps[i]();
-    bars.children[i].classList.add('on');
-    $('status').textContent='ชั้นที่ '+(i+1)+'/'+LAYER_COUNT+': '+names[i]+' ...';
-    await new Promise(r=>setTimeout(r,20));
-  }
-  keys.expectedSum=checksum(bytes);
-  const b64=bytesToBase64(bytes);
-  return luaWrap(b64,keys);
-}
 
-$('runBtn').addEventListener('click',async()=>{
-  const code=$('input').value;
-  if(!code.trim()){$('status').textContent='กรุณาใส่โค้ดก่อน';$('status').className='warn';return;}
-  $('status').className='';
-  [...bars.children].forEach(s=>s.classList.remove('on'));
-  $('runBtn').disabled=true;
-  const inSize=new TextEncoder().encode(code).length;
-  const result=await obfuscate(code);
-  const outSize=new TextEncoder().encode(result).length;
-  $('output').value=result;
-  $('szIn').textContent=fmt(inSize);
-  $('szOut').textContent=fmt(outSize);
-  $('stats').style.display='flex';
-  $('outCard').style.display='block';
-  $('status').textContent='เข้ารหัสสำเร็จ ✓';
-  $('runBtn').disabled=false;
+  const inSize = new TextEncoder().encode(code).length;
+  const { lua: result, layerCount } = await obfuscate(code, options);
+  const outSize = new TextEncoder().encode(result).length;
+
+  $('output').value = result;
+  $('szIn').textContent = fmt(inSize);
+  $('szOut').textContent = fmt(outSize);
+  $('layerCountOut').textContent = `${layerCount} ชั้น`;
+  $('stats').classList.remove('hidden');
+  $('stats').classList.add('flex');
+  $('outCard').classList.remove('hidden');
+
+  $('status').textContent = `✓ เข้ารหัสสำเร็จสมบูรณ์ (${layerCount} ชั้น + VM Dispatch)`;
+  $('status').className = 'text-xs sm:text-sm text-accent2 font-semibold';
+  $('runBtn').disabled = false;
 });
 
-function fmt(n){
-  if(n<1024)return n+' B';
-  if(n<1024*1024)return (n/1024).toFixed(1)+' KB';
-  return (n/1024/1024).toFixed(2)+' MB';
+function fmt(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1024 / 1024).toFixed(2) + ' MB';
 }
 
-$('copyBtn').addEventListener('click',async()=>{
-  const data=$('output').value;
-  if(!data)return;
-  try{
-    if(navigator.clipboard && window.isSecureContext){
-      await navigator.clipboard.writeText(data);
-    }else{
-      throw new Error('no-clipboard-api');
+/* ================= Clipboard & File Export ================= */
+$('copyBtn').addEventListener('click', () => {
+  const data = $('output').value;
+  if (!data) return;
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = data;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const okCopy = document.execCommand('copy');
+    ta.remove();
+    if (okCopy) {
+      $('status').textContent = '✓ คัดลอกโค้ดลงคลิปบอร์ดแล้ว';
+      $('status').className = 'text-xs sm:text-sm text-accent2 font-semibold';
+    } else {
+      throw new Error('execCommand failed');
     }
-    $('status').textContent='คัดลอกโค้ดแล้ว ✓';
-    $('status').className='ok';
-  }catch(err){
-    try{
-      const ta=document.createElement('textarea');
-      ta.value=data;ta.style.position='fixed';ta.style.opacity='0';
-      document.body.appendChild(ta);ta.focus();ta.select();
-      const okCopy=document.execCommand('copy');
-      ta.remove();
-      if(okCopy){$('status').textContent='คัดลอกโค้ดแล้ว ✓';$('status').className='ok';}
-      else throw new Error('execCommand-failed');
-    }catch(err2){
-      $('output').focus();$('output').select();
-      $('status').textContent='คัดลอกอัตโนมัติไม่ได้ กรุณากด Ctrl+C / แตะค้างแล้วเลือกคัดลอกเอง';
-      $('status').className='warn';
-    }
+  } catch (err) {
+    $('output').focus();
+    $('output').select();
+    $('status').textContent = 'กรุณากด Ctrl+C เพื่อคัดลอกโค้ด';
+    $('status').className = 'text-xs sm:text-sm text-amber-400';
   }
 });
 
-$('dlBtn').addEventListener('click',async()=>{
-  const data=$('output').value;
-  if(!data){return;}
-  let name=($('fname').value||'obfuscated_lua').trim();
-  name=name.replace(/\.[^.]*$/,'');
-  const downloads=await (window.claude?.use ? window.claude.use('downloads') : Promise.resolve(null));
-  if(downloads){
-    try{
-      await downloads.save({filename:name+'.txt',data:data});
-      $('status').textContent='ดาวน์โหลดไฟล์แล้ว ✓';
-      $('status').className='ok';
-    }catch(err){
-      $('status').textContent='ไม่สามารถดาวน์โหลดได้: '+(err&&err.code||'unknown');
-      $('status').className='warn';
-    }
-  }else{
-    // fallback: open in new tab for manual save
-    const blob=new Blob([data],{type:'text/plain'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download=name+'.txt';document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),2000);
-  }
+$('dlBtn').addEventListener('click', () => {
+  const data = $('output').value;
+  if (!data) return;
+  let name = ($('fname').value || 'obfuscated_script').trim();
+  name = name.replace(/\.[^.]*$/, '');
+  const blob = new Blob([data], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name + '.lua';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  $('status').textContent = `✓ ดาวน์โหลดไฟล์ ${name}.lua แล้ว`;
+  $('status').className = 'text-xs sm:text-sm text-accent2 font-semibold';
 });
 </script>
 </body>
 </html>
+```
