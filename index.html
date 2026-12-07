@@ -51,7 +51,7 @@ body{
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
 }
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb, var(--bg) 40%, transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .wrap{max-width:720px;margin:0 auto;padding:36px 0 48px}
 
 /* ---------- header ---------- */
@@ -125,10 +125,10 @@ button.accent2{
 .layerbar span{flex:1;min-width:7px;height:5px;border-radius:3px;background:var(--surface3);transition:background .25s}
 .layerbar span.on{background:linear-gradient(90deg, var(--accent), var(--accent2))}
 
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
-.stat{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px}
-.stat .k{font-size:11.5px;color:var(--muted);margin-bottom:3px}
-.stat .v{font-family:var(--font-mono);font-size:14px;font-weight:600}
+.stats{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.stat{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:11px 14px}
+.stat .k{font-size:13px;color:var(--muted)}
+.stat .v{font-family:var(--font-mono);font-size:14.5px;font-weight:600;color:var(--accent2)}
 
 output-wrap textarea{min-height:170px}
 .note{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px}
@@ -179,10 +179,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;paddi
       </div>
       <div class="layerbar" id="bars"></div>
       <div class="stats" id="stats" style="display:none">
-        <div class="stat"><div class="k">ขนาดเดิม</div><div class="v" id="szIn">-</div></div>
-        <div class="stat"><div class="k">หลังบีบอัด</div><div class="v" id="szComp">-</div></div>
-        <div class="stat"><div class="k">ขนาดผลลัพธ์</div><div class="v" id="szOut">-</div></div>
-        <div class="stat"><div class="k">จำนวนชั้น</div><div class="v" id="layerCountOut">-</div></div>
+        <div class="stat"><span class="k">ขนาดเดิม</span><span class="v" id="szIn">-</span></div>
+        <div class="stat"><span class="k">หลังบีบอัด</span><span class="v" id="szComp">-</span></div>
+        <div class="stat"><span class="k">ขนาดผลลัพธ์</span><span class="v" id="szOut">-</span></div>
+        <div class="stat"><span class="k">จำนวนชั้น</span><span class="v" id="layerCountOut">-</span></div>
       </div>
     </div>
   </div>
