@@ -5,114 +5,203 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Lua Obfuscator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  --bg:#0f1115;--surface:#171a21;--surface2:#1f232c;--border:#2b303b;
-  --text:#e8eaf0;--muted:#9aa3b2;--accent:#7c5cff;--accent2:#00d4b5;--danger:#ff6b6b;
-  color-scheme: light;
+  --bg:#0a0b10;--surface:#14161d;--surface2:#1b1e27;--surface3:#232734;--border:#2a2e3a;
+  --text:#eef0f5;--muted:#8b92a5;--accent:#8c7bff;--accent-dim:#5c4fc4;--accent2:#34d9c2;--danger:#ff7a7a;
+  --font-ui:"Sarabun","Segoe UI",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r-lg:18px;--r-md:12px;--r-sm:8px;
+  color-scheme: dark;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0f1115;--surface:#171a21;--surface2:#1f232c;--border:#2b303b;
-    --text:#e8eaf0;--muted:#9aa3b2;--accent:#7c5cff;--accent2:#00d4b5;--danger:#ff6b6b;
+    --bg:#0a0b10;--surface:#14161d;--surface2:#1b1e27;--surface3:#232734;--border:#2a2e3a;
+    --text:#eef0f5;--muted:#8b92a5;--accent:#8c7bff;--accent-dim:#5c4fc4;--accent2:#34d9c2;--danger:#ff7a7a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0f1115;--surface:#171a21;--surface2:#1f232c;--border:#2b303b;
-  --text:#e8eaf0;--muted:#9aa3b2;--accent:#7c5cff;--accent2:#00d4b5;--danger:#ff6b6b;
+  --bg:#0a0b10;--surface:#14161d;--surface2:#1b1e27;--surface3:#232734;--border:#2a2e3a;
+  --text:#eef0f5;--muted:#8b92a5;--accent:#8c7bff;--accent-dim:#5c4fc4;--accent2:#34d9c2;--danger:#ff7a7a;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
-    --bg:#f5f6fa;--surface:#ffffff;--surface2:#eef0f5;--border:#dde1ea;
-    --text:#1a1d24;--muted:#5b6274;--accent:#6c4cf0;--accent2:#00a894;--danger:#e0484f;
+    --bg:#f5f6fa;--surface:#ffffff;--surface2:#eef0f6;--surface3:#e3e6f0;--border:#dde1ea;
+    --text:#191b22;--muted:#656d80;--accent:#6a4cf0;--accent-dim:#5239b8;--accent2:#0a9c8c;--danger:#d8444c;
     color-scheme: light;
   }
 }
 :root[data-theme="light"]{
-  --bg:#f5f6fa;--surface:#ffffff;--surface2:#eef0f5;--border:#dde1ea;
-  --text:#1a1d24;--muted:#5b6274;--accent:#6c4cf0;--accent2:#00a894;--danger:#e0484f;
+  --bg:#f5f6fa;--surface:#ffffff;--surface2:#eef0f6;--surface3:#e3e6f0;--border:#dde1ea;
+  --text:#191b22;--muted:#656d80;--accent:#6a4cf0;--accent-dim:#5239b8;--accent2:#0a9c8c;--danger:#d8444c;
   color-scheme: light;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
 body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:"Noto Sans Thai","Segoe UI",system-ui,sans-serif;
+  margin:0;background:
+    radial-gradient(1200px 500px at 50% -120px, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--font-ui);
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
 }
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.wrap{max-width:860px;margin:0 auto;padding:20px 0 40px}
-h1{font-size:21px;margin:4px 0 2px;letter-spacing:-.01em}
-.sub{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 18px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px}
-.label{font-size:13px;color:var(--muted);margin-bottom:8px;display:block}
-textarea{width:100%;min-height:160px;background:var(--surface2);color:var(--text);border:1px solid var(--border);
-  border-radius:10px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:13px;resize:vertical;min-width:0}
+.wrap{max-width:720px;margin:0 auto;padding:36px 0 48px}
+
+/* ---------- header ---------- */
+.hero{text-align:center;margin-bottom:28px}
+.mark{
+  width:46px;height:46px;margin:0 auto 14px;border-radius:13px;
+  background:linear-gradient(155deg, var(--accent), var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px -8px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.mark svg{width:24px;height:24px}
+h1{font-size:24px;margin:0 0 8px;letter-spacing:-.01em;font-weight:700}
+.tagline{color:var(--muted);font-size:14.5px;line-height:1.6;margin:0 0 14px;max-width:440px;margin-inline:auto}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.badge{
+  font-family:var(--font-mono);font-size:11px;color:var(--accent2);
+  background:color-mix(in srgb, var(--accent2) 12%, transparent);
+  border:1px solid color-mix(in srgb, var(--accent2) 30%, transparent);
+  border-radius:999px;padding:4px 11px;letter-spacing:.01em;
+}
+
+/* ---------- step cards ---------- */
+.step{display:flex;gap:14px;margin-bottom:14px}
+.step-num{
+  flex:none;width:30px;height:30px;border-radius:9px;background:var(--surface3);
+  color:var(--muted);font-family:var(--font-mono);font-size:13px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;margin-top:2px;
+}
+.card{
+  flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:18px;
+}
+.label{font-size:14px;font-weight:600;margin-bottom:10px;display:block}
+
+textarea{
+  width:100%;min-height:150px;background:var(--surface2);color:var(--text);
+  border:1px solid var(--border);border-radius:var(--r-md);padding:12px;
+  font-family:var(--font-mono);font-size:13px;line-height:1.55;resize:vertical;min-width:0;
+}
+textarea:focus-visible,input:focus-visible,button:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+textarea::placeholder{color:var(--muted)}
+
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
-input[type=file]{color:var(--muted);font-size:13px;max-width:100%}
-button{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:14px;
-  font-weight:600;cursor:pointer;transition:opacity .15s}
-button:disabled{opacity:.5;cursor:not-allowed}
-button.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
-button.accent2{background:var(--accent2);color:#06231f}
-.stats{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 4px;font-size:13px;color:var(--muted)}
-.stats b{color:var(--text);font-variant-numeric:tabular-nums}
-.layerbar{display:flex;gap:3px;margin:10px 0;flex-wrap:wrap}
-.layerbar span{flex:1;min-width:8px;height:6px;border-radius:3px;background:var(--surface2);transition:background .2s}
-.layerbar span.on{background:var(--accent2)}
-.note{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:8px}
+input[type=file]{color:var(--muted);font-size:12.5px;max-width:100%}
+input[type=file]::file-selector-button{
+  font-family:var(--font-ui);font-size:12.5px;font-weight:600;color:var(--text);
+  background:var(--surface3);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:7px 12px;margin-right:10px;cursor:pointer;
+}
+
+button{
+  background:var(--surface3);color:var(--text);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:11px 18px;font-size:14px;font-family:var(--font-ui);
+  font-weight:600;cursor:pointer;transition:transform .12s,opacity .15s;
+}
+button:hover{transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button.primary{
+  background:linear-gradient(135deg, var(--accent), var(--accent-dim));color:#fff;border:none;
+}
+button.accent2{
+  background:color-mix(in srgb, var(--accent2) 16%, var(--surface));
+  color:var(--accent2);border:1px solid color-mix(in srgb, var(--accent2) 40%, transparent);
+}
+
+#status{font-size:13px;color:var(--muted);font-family:var(--font-mono)}
+
+.layerbar{display:flex;gap:3px;margin:16px 0 4px;flex-wrap:wrap}
+.layerbar span{flex:1;min-width:7px;height:5px;border-radius:3px;background:var(--surface3);transition:background .25s}
+.layerbar span.on{background:linear-gradient(90deg, var(--accent), var(--accent2))}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px}
+.stat .k{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.stat .v{font-family:var(--font-mono);font-size:14px;font-weight:600}
+
+output-wrap textarea{min-height:170px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px}
 .warn{color:var(--danger)}
 .ok{color:var(--accent2)}
-.pill{display:inline-block;font-size:11.5px;color:var(--accent2);background:color-mix(in srgb, var(--accent2) 14%, transparent);
-  border:1px solid color-mix(in srgb, var(--accent2) 35%, transparent);border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:1px}
-footer{text-align:center;color:var(--muted);font-size:12px;margin-top:10px;padding-bottom:env(safe-area-inset-bottom,0px)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🔒 Lua Obfuscator <span class="pill">หลายชั้น · สุ่มทุกครั้ง</span></h1>
-  <p class="sub">อัปโหลดหรือวางโค้ด Lua ของคุณ ระบบจะเข้ารหัสผ่าน <b>20–26 ชั้นแบบสุ่มทั้งจำนวนและลำดับในแต่ละครั้ง</b> (ไม่ใช่ลำดับตายตัวแบบเดิม) ประกอบด้วย XOR หลายรอบ, บวก/ลบค่าคงที่, สลับไบต์, หมุนอาร์เรย์, สลับนิบเบิล, หมุนบิตต่อไบต์, สตรีมคีย์ 2 ชุด, การแปลงแบบอะฟฟีน mod 256, สลับบล็อกแบบกลับด้านและแบบสับตำแหน่งสุ่ม (block permutation), พลิกบิตต่อไบต์, XOR อิงตำแหน่งไบต์, <b>การแทนค่าไบต์ผ่านตาราง S-box แบบสุ่ม</b> (confusion layer ที่ไม่เป็นเชิงเส้น), , การสับเปลี่ยนไบต์แบบลูกโซ่ผ่าน S-box ซ้อน CFB (แต่ละไบต์ขึ้นกับไบต์ก่อนหน้า) และการเชื่อมโซ่ XOร 2 ทิศทาง (forward + backward chaining) เพื่อให้เกิด avalanche effect ทั่วทั้งไฟล์ พร้อมกลไกเช็คผลรวมแบบถ่วงน้ำหนัก (weighted checksum) ที่ผูกกับคีย์ถอดรหัสชั้นสุดท้าย — แก้ไบต์เดียวในโค้ดที่เข้ารหัสแล้ว ข้อมูลจะพังทั้งไฟล์ ก่อนเข้ารหัสชั้นแรก โค้ดต้นฉบับจะถูก<b>บีบอัดด้วยอัลกอริทึม LZSS</b> ก่อน ทำให้ไฟล์ผลลัพธ์เล็กลงกว่าการเข้ารหัสตรงๆ แล้วห่อด้วยตัวถอดรหัสที่สุ่มชื่อตัวแปร/ฟังก์ชันทุกตัว และรันทั้งหมดผ่าน <b>VM จำลองแบบ bytecode interpreter (สไตล์ Luraph)</b>: แต่ละขั้นตอนไม่ได้เขียนเป็นโค้ด Lua ตรงๆ แต่กลายเป็น "opcode" ในตารางคำสั่งที่มีเลข id สุ่มทุกครั้ง ลำดับการทำงานจริงและคีย์ทั้งหมดอยู่แยกใน bytecode array ต่างหาก พร้อมแทรกทั้ง opcode หลอกที่ไม่ถูกเรียกใช้เลย และ "คำสั่งหลอก" ที่ถูกเรียกใช้จริงตอนรันไทม์แต่ไม่ทำอะไรกับข้อมูลจริง (เพื่อให้แม้แต่การไล่ trace ตอนรันก็ยังแยกยากว่าขั้นไหนจริง) และรหัส opcode ทุกตัวใน bytecode ยัง<b>ถูกเข้ารหัสซ้อนด้วยค่าที่ขึ้นกับตำแหน่ง (position-dependent masking)</b> อีกชั้น ต้องคำนวณถอดรหัสใหม่ทุกตำแหน่งขณะรันจึงจะรู้ opcode จริง การดัมพ์ตารางเฉยๆ จะไม่เห็นรหัสจริง ทำให้แต่ละผลลัพธ์มีโครงสร้าง จำนวนชั้น และหน้าตาไม่ซ้ำกันทุกครั้งที่กดเข้ารหัส รองรับโค้ดยาวได้เต็มรูปแบบ</p>
-
-  <div class="card">
-    <label class="label">1) ใส่โค้ด Lua (วางโค้ด หรือเลือกไฟล์ .lua / .txt)</label>
-    <textarea id="input" placeholder="วางโค้ด Lua ของคุณที่นี่..."></textarea>
-    <div class="row">
-      <input type="file" id="file" accept=".lua,.txt">
-      <button class="secondary" id="clearBtn" type="button">ล้างข้อมูล</button>
+  <div class="hero">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 11V8a7 7 0 0 1 14 0v3" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <rect x="3.5" y="11" width="17" height="10.5" rx="3" fill="white"/>
+        <circle cx="12" cy="16" r="1.6" fill="#14161d"/>
+      </svg>
+    </div>
+    <h1>Lua Obfuscator</h1>
+    <p class="tagline">สุ่มลำดับและจำนวนชั้นการเข้ารหัสใหม่ทุกครั้งที่กดใช้งาน โครงสร้างผลลัพธ์จะไม่ซ้ำกันเลย</p>
+    <div class="badges">
+      <span class="badge">20–26 ชั้น</span>
+      <span class="badge">สุ่มทุกครั้ง</span>
+      <span class="badge">รันในเบราว์เซอร์</span>
     </div>
   </div>
 
-  <div class="card">
-    <label class="label">2) เข้ารหัส</label>
-    <div class="row">
-      <button id="runBtn" type="button">⚙️ เข้ารหัสหลายชั้น</button>
-      <span id="status" style="font-size:13px;color:var(--muted)"></span>
-    </div>
-    <div class="layerbar" id="bars"></div>
-    <div class="stats" id="stats" style="display:none">
-      <span>ขนาดเดิม: <b id="szIn">-</b></span>
-      <span>ขนาดหลังบีบอัด (ก่อนเข้ารหัส): <b id="szComp">-</b></span>
-      <span>ขนาดหลังเข้ารหัส: <b id="szOut">-</b></span>
-      <span>จำนวนชั้น (สุ่ม): <b id="layerCountOut">-</b></span>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="card">
+      <label class="label">ใส่โค้ด Lua</label>
+      <textarea id="input" placeholder="วางโค้ด Lua ของคุณที่นี่..."></textarea>
+      <div class="row">
+        <input type="file" id="file" accept=".lua,.txt">
+        <button class="secondary" id="clearBtn" type="button">ล้างข้อมูล</button>
+      </div>
     </div>
   </div>
 
-  <div class="card" id="outCard" style="display:none">
-    <label class="label">3) ผลลัพธ์ (โค้ดที่เข้ารหัสแล้ว)</label>
-    <textarea id="output" readonly></textarea>
-    <div class="row">
-      <button class="accent2" id="copyBtn" type="button">📋 คัดลอกโค้ด</button>
-      <input type="text" id="fname" class="secondary" style="flex:1;min-width:160px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:13px;min-width:0" value="obfuscated_lua">
-      <button class="secondary" id="dlBtn" type="button">⬇️ ดาวน์โหลดไฟล์</button>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="card">
+      <label class="label">เข้ารหัส</label>
+      <div class="row">
+        <button class="primary" id="runBtn" type="button">เข้ารหัสหลายชั้น</button>
+        <span id="status"></span>
+      </div>
+      <div class="layerbar" id="bars"></div>
+      <div class="stats" id="stats" style="display:none">
+        <div class="stat"><div class="k">ขนาดเดิม</div><div class="v" id="szIn">-</div></div>
+        <div class="stat"><div class="k">หลังบีบอัด</div><div class="v" id="szComp">-</div></div>
+        <div class="stat"><div class="k">ขนาดผลลัพธ์</div><div class="v" id="szOut">-</div></div>
+        <div class="stat"><div class="k">จำนวนชั้น</div><div class="v" id="layerCountOut">-</div></div>
+      </div>
     </div>
-    <p class="note">ไฟล์จะถูกบันทึกเป็นนามสกุล <b>.txt</b> เนื่องจากข้อจำกัดของระบบดาวน์โหลดในหน้านี้ — หลังดาวน์โหลดแล้วให้เปลี่ยนนามสกุลเป็น <b>.lua</b> ก่อนนำไปใช้งาน (เนื้อหาข้างในเป็นโค้ด Lua ที่ใช้งานได้ปกติ) หรือจะกด "คัดลอกโค้ด" แล้วนำไปวางในไฟล์ .lua ของคุณเองก็ได้เช่นกัน</p>
   </div>
 
-  <p class="note">หมายเหตุ: เครื่องมือนี้เข้ารหัส/บดบังโค้ด (obfuscate) เพื่อเพิ่มต้นทุนและความยากในการอ่าน/แกะโค้ดต้นฉบับ ไม่ใช่การเข้ารหัสเพื่อความปลอดภัยระดับสูง และไม่มีการบดบังใดที่ป้องกันการแกะรหัสได้ 100% — เพราะสคริปต์ต้องถูกคลายกลับเป็น Lua จริงเพื่อรันผ่าน <code>load()</code> เสมอ ผู้ที่มุ่งมั่นพอและมีเครื่องมือ debug Lua ยังสามารถไล่ trace ได้ในที่สุด เป้าหมายของเครื่องมือนี้คือ "เพิ่มเวลา/ความยากที่ต้องใช้ในการแกะ" ให้สูงที่สุดเท่าที่ทำได้ฝั่ง client เท่านั้น</p>
-  <footer>ประมวลผลทั้งหมดในเบราว์เซอร์ของคุณ ไม่มีการส่งโค้ดออกไปที่ใด</footer>
+  <div class="step" id="outCard" style="display:none">
+    <div class="step-num">3</div>
+    <div class="card">
+      <label class="label">ผลลัพธ์ (โค้ดที่เข้ารหัสแล้ว)</label>
+      <textarea id="output" readonly></textarea>
+      <div class="row">
+        <button class="accent2" id="copyBtn" type="button">คัดลอกโค้ด</button>
+        <input type="text" id="fname" style="flex:1;min-width:160px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;font-size:13px;font-family:var(--font-mono);min-width:0" value="obfuscated_lua">
+        <button class="secondary" id="dlBtn" type="button">ดาวน์โหลดไฟล์</button>
+      </div>
+      <p class="note">ไฟล์จะถูกบันทึกเป็นนามสกุล <b>.txt</b> — หลังดาวน์โหลดแล้วให้เปลี่ยนเป็น <b>.lua</b> ก่อนใช้งาน (เนื้อหาข้างในเป็นโค้ด Lua ใช้งานได้ปกติ) หรือกด “คัดลอกโค้ด” แล้ววางในไฟล์ .lua ของคุณเองก็ได้</p>
+    </div>
+  </div>
+
+  <footer>ประมวลผลทั้งหมดในเบราว์เซอร์ของคุณ — ไม่มีการส่งโค้ดออกไปที่ใด</footer>
 </div>
 
 <script>
