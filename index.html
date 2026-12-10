@@ -1,1938 +1,688 @@
-```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Claude — ผู้ช่วย AI อัจฉริยะ (ทำงานตามคำสั่ง 100%)</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Lua Obfuscator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0a0b10;--surface:#14161d;--surface2:#1b1e27;--surface3:#232734;--border:#2a2e3a;
+  --text:#eef0f5;--muted:#8b92a5;--accent:#8c7bff;--accent-dim:#5c4fc4;--accent2:#34d9c2;--danger:#ff7a7a;
+  --font-ui:"Sarabun","Segoe UI",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r-lg:18px;--r-md:12px;--r-sm:8px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a0b10;--surface:#14161d;--surface2:#1b1e27;--surface3:#232734;--border:#2a2e3a;
+    --text:#eef0f5;--muted:#8b92a5;--accent:#8c7bff;--accent-dim:#5c4fc4;--accent2:#34d9c2;--danger:#ff7a7a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a0b10;--surface:#14161d;--surface2:#1b1e27;--surface3:#232734;--border:#2a2e3a;
+  --text:#eef0f5;--muted:#8b92a5;--accent:#8c7bff;--accent-dim:#5c4fc4;--accent2:#34d9c2;--danger:#ff7a7a;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f5f6fa;--surface:#ffffff;--surface2:#eef0f6;--surface3:#e3e6f0;--border:#dde1ea;
+    --text:#191b22;--muted:#656d80;--accent:#6a4cf0;--accent-dim:#5239b8;--accent2:#0a9c8c;--danger:#d8444c;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f5f6fa;--surface:#ffffff;--surface2:#eef0f6;--surface3:#e3e6f0;--border:#dde1ea;
+  --text:#191b22;--muted:#656d80;--accent:#6a4cf0;--accent-dim:#5239b8;--accent2:#0a9c8c;--danger:#d8444c;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:
+    radial-gradient(1200px 500px at 50% -120px, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--font-ui);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb, var(--bg) 40%, transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.wrap{max-width:720px;margin:0 auto;padding:36px 0 48px}
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+/* ---------- header ---------- */
+.hero{text-align:center;margin-bottom:28px}
+.mark{
+  width:46px;height:46px;margin:0 auto 14px;border-radius:13px;
+  background:linear-gradient(155deg, var(--accent), var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px -8px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.mark svg{width:24px;height:24px}
+h1{font-size:24px;margin:0 0 8px;letter-spacing:-.01em;font-weight:700}
+.tagline{color:var(--muted);font-size:14.5px;line-height:1.6;margin:0 0 14px;max-width:440px;margin-inline:auto}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.badge{
+  font-family:var(--font-mono);font-size:11px;color:var(--accent2);
+  background:color-mix(in srgb, var(--accent2) 12%, transparent);
+  border:1px solid color-mix(in srgb, var(--accent2) 30%, transparent);
+  border-radius:999px;padding:4px 11px;letter-spacing:.01em;
+}
 
-  <!-- Google Fonts: Newsreader (Serif) & Noto Sans Thai / Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600&display=swap" rel="stylesheet" />
+/* ---------- step cards ---------- */
+.step{display:flex;gap:14px;margin-bottom:14px}
+.step-num{
+  flex:none;width:30px;height:30px;border-radius:9px;background:var(--surface3);
+  color:var(--muted);font-family:var(--font-mono);font-size:13px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;margin-top:2px;
+}
+.card{
+  flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:18px;
+}
+.label{font-size:14px;font-weight:600;margin-bottom:10px;display:block}
 
-  <!-- Marked.js & DOMPurify for Safe Markdown Rendering -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+textarea{
+  width:100%;min-height:150px;background:var(--surface2);color:var(--text);
+  border:1px solid var(--border);border-radius:var(--r-md);padding:12px;
+  font-family:var(--font-mono);font-size:13px;line-height:1.55;resize:vertical;min-width:0;
+}
+textarea:focus-visible,input:focus-visible,button:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+textarea::placeholder{color:var(--muted)}
 
-  <!-- Highlight.js for Syntax Highlighting -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+input[type=file]{color:var(--muted);font-size:12.5px;max-width:100%}
+input[type=file]::file-selector-button{
+  font-family:var(--font-ui);font-size:12.5px;font-weight:600;color:var(--text);
+  background:var(--surface3);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:7px 12px;margin-right:10px;cursor:pointer;
+}
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans Thai"', '"Inter"', 'sans-serif'],
-            serif: ['"Newsreader"', '"Noto Serif Thai"', 'Georgia', 'serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            claude: {
-              bgLight: '#F5F4EF',
-              cardLight: '#FAF9F5',
-              sidebarLight: '#EFECE6',
-              borderLight: '#E5E3DC',
-              textLight: '#141413',
-              mutedLight: '#6E6B63',
+button{
+  background:var(--surface3);color:var(--text);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:11px 18px;font-size:14px;font-family:var(--font-ui);
+  font-weight:600;cursor:pointer;transition:transform .12s,opacity .15s;
+}
+button:hover{transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button.primary{
+  background:linear-gradient(135deg, var(--accent), var(--accent-dim));color:#fff;border:none;
+}
+button.accent2{
+  background:color-mix(in srgb, var(--accent2) 16%, var(--surface));
+  color:var(--accent2);border:1px solid color-mix(in srgb, var(--accent2) 40%, transparent);
+}
 
-              bgDark: '#1E1D1B',
-              cardDark: '#282623',
-              sidebarDark: '#171614',
-              borderDark: '#383632',
-              textDark: '#ECEAE4',
-              mutedDark: '#9E9B93',
+#status{font-size:13px;color:var(--muted);font-family:var(--font-mono)}
 
-              accent: '#D97757',
-              accentHover: '#C66546',
-            }
-          }
-        }
-      }
-    };
-  </script>
+.layerbar{display:flex;gap:3px;margin:16px 0 4px;flex-wrap:wrap}
+.layerbar span{flex:1;min-width:7px;height:5px;border-radius:3px;background:var(--surface3);transition:background .25s}
+.layerbar span.on{background:linear-gradient(90deg, var(--accent), var(--accent2))}
 
-  <style>
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(130, 125, 115, 0.28);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(130, 125, 115, 0.48);
-    }
+.stats{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.stat{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:11px 14px}
+.stat .k{font-size:13px;color:var(--muted)}
+.stat .v{font-family:var(--font-mono);font-size:14.5px;font-weight:600;color:var(--accent2)}
 
-    /* Markdown Typography Styling */
-    .markdown-body {
-      line-height: 1.75;
-      font-size: 0.975rem;
-      word-break: break-word;
-    }
-    .markdown-body p { margin-bottom: 0.9rem; }
-    .markdown-body p:last-child { margin-bottom: 0; }
-    .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
-      font-weight: 600;
-      margin-top: 1.35rem;
-      margin-bottom: 0.55rem;
-      line-height: 1.35;
-    }
-    .markdown-body h1 { font-size: 1.45rem; }
-    .markdown-body h2 { font-size: 1.25rem; }
-    .markdown-body h3 { font-size: 1.1rem; }
-    .markdown-body ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.95rem; }
-    .markdown-body ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.95rem; }
-    .markdown-body li { margin-bottom: 0.3rem; }
-    .markdown-body blockquote {
-      border-left: 3px solid #D97757;
-      padding-left: 1rem;
-      margin: 0.95rem 0;
-      opacity: 0.88;
-      font-style: italic;
-    }
-    .markdown-body table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 1rem 0;
-      font-size: 0.9rem;
-      overflow-x: auto;
-      display: block;
-    }
-    .markdown-body th, .markdown-body td {
-      border: 1px solid rgba(150, 145, 135, 0.32);
-      padding: 0.55rem 0.8rem;
-      text-align: left;
-    }
-    .markdown-body th {
-      background-color: rgba(217, 119, 87, 0.1);
-      font-weight: 600;
-    }
-    .markdown-body :not(pre) > code {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.84em;
-      padding: 0.15rem 0.4rem;
-      border-radius: 0.375rem;
-      background-color: rgba(150, 145, 135, 0.18);
-    }
-    .markdown-body pre {
-      margin: 0;
-      padding: 1rem;
-      overflow-x: auto;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.84rem;
-      line-height: 1.55;
-      background: #1A1917;
-      color: #F4F2ED;
-    }
+output-wrap textarea{min-height:170px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px}
+.warn{color:var(--danger)}
+.ok{color:var(--accent2)}
 
-    /* Line numbers table for Artifact Code View */
-    .code-line-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      line-height: 1.55;
-    }
-    .code-line-num {
-      user-select: none;
-      text-align: right;
-      padding: 0 0.85rem 0 0.75rem;
-      color: #6B6860;
-      width: 1%;
-      white-space: nowrap;
-      vertical-align: top;
-    }
-    .code-line-text {
-      padding-right: 1rem;
-      white-space: pre;
-      color: #ECEAE4;
-    }
-
-    @keyframes claudeSpin {
-      0% { transform: rotate(0deg) scale(1); }
-      50% { transform: rotate(180deg) scale(1.08); }
-      100% { transform: rotate(360deg) scale(1); }
-    }
-    .animate-claude-spin {
-      animation: claudeSpin 2.4s ease-in-out infinite;
-    }
-  </style>
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
 </head>
-<body class="bg-claude-bgLight text-claude-textLight dark:bg-claude-bgDark dark:text-claude-textDark font-sans antialiased selection:bg-claude-accent/20 selection:text-claude-accent overflow-hidden h-screen flex" ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
-
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- Drag & Drop Overlay -->
-  <div id="drop-overlay" class="hidden fixed inset-0 z-50 bg-claude-bgLight/90 dark:bg-claude-bgDark/90 backdrop-blur-sm border-2 border-dashed border-claude-accent m-3 rounded-3xl flex flex-col items-center justify-center pointer-events-none">
-    <div class="w-14 h-14 rounded-2xl bg-claude-accent/15 text-claude-accent flex items-center justify-center mb-3">
-      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 11V8a7 7 0 0 1 14 0v3" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <rect x="3.5" y="11" width="17" height="10.5" rx="3" fill="white"/>
+        <circle cx="12" cy="16" r="1.6" fill="#14161d"/>
       </svg>
     </div>
-    <p class="font-serif text-xl font-medium">วางไฟล์หรือรูปภาพที่นี่เพื่อแนบในแชท</p>
-    <p class="text-xs text-claude-mutedLight dark:text-claude-mutedDark mt-1">รองรับรูปภาพ (PNG, JPG, WEBP) และไฟล์โค้ด/ข้อความทุกชนิด</p>
+    <h1>Lua Obfuscator</h1>
+    <p class="tagline">สุ่มลำดับและจำนวนชั้นการเข้ารหัสใหม่ทุกครั้งที่กดใช้งาน โครงสร้างผลลัพธ์จะไม่ซ้ำกันเลย</p>
+    <div class="badges">
+      <span class="badge">20–26 ชั้น</span>
+      <span class="badge">สุ่มทุกครั้ง</span>
+      <span class="badge">รันในเบราว์เซอร์</span>
+    </div>
   </div>
 
-  <!-- CUSTOM INSTRUCTIONS MODAL -->
-  <div id="custom-instructions-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-xl rounded-3xl bg-claude-cardLight dark:bg-claude-cardDark border border-claude-borderLight dark:border-claude-borderDark shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="px-5 py-4 border-b border-claude-borderLight dark:border-claude-borderDark flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-claude-accent/15 text-claude-accent flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-            </svg>
-          </div>
-          <div>
-            <h2 class="font-serif text-lg font-medium">คำสั่งกำหนดเอง (Custom Instructions)</h2>
-            <p class="text-xs text-claude-mutedLight dark:text-claude-mutedDark">AI จะปฏิบัติตามกฎและบทบาทที่คุณกำหนดไว้อย่างเคร่งครัดในทุกข้อความ</p>
-          </div>
-        </div>
-        <button onclick="closeCustomInstructionsModal()" class="p-1.5 rounded-xl text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div class="p-5 overflow-y-auto flex flex-col gap-4">
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-claude-mutedLight dark:text-claude-mutedDark mb-2">
-            รูปแบบการตอบ กฎเหล็ก หรือบทบาทที่ต้องการให้ Claude ยึดถือ
-          </label>
-          <textarea
-            id="custom-instructions-input"
-            rows="6"
-            placeholder="ตัวอย่าง:&#10;- ตอบเป็นภาษาไทยที่กระชับ ตรงประเด็น ไม่อ้อมค้อม&#10;- เมื่อเขียนโค้ดให้ใส่คอมเมนต์อธิบายทุกบรรทัด และเขียนโค้ดฉบับสมบูรณ์เท่านั้น&#10;- สวมบทบาทเป็น Senior Software Architect ที่เชี่ยวชาญด้านความปลอดภัย"
-            class="w-full rounded-2xl bg-claude-bgLight dark:bg-claude-bgDark border border-claude-borderLight dark:border-claude-borderDark focus:border-claude-accent focus:outline-none p-3.5 text-sm leading-relaxed"
-          ></textarea>
-        </div>
-
-        <!-- Quick Preset Chips -->
-        <div>
-          <div class="text-xs text-claude-mutedLight dark:text-claude-mutedDark mb-2">เลือกแม่แบบคำสั่งด่วน:</div>
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="applyInstructionPreset('strict_coder')" class="px-2.5 py-1 rounded-xl text-xs bg-claude-bgLight dark:bg-claude-bgDark border border-claude-borderLight dark:border-claude-borderDark hover:border-claude-accent transition">
-              👨‍💻 วิศวกรซอฟต์แวร์ (โค้ดสมบูรณ์ 100%)
-            </button>
-            <button onclick="applyInstructionPreset('concise_direct')" class="px-2.5 py-1 rounded-xl text-xs bg-claude-bgLight dark:bg-claude-bgDark border border-claude-borderLight dark:border-claude-borderDark hover:border-claude-accent transition">
-              ⚡ ตอบสั้น กระชับ ตรงประเด็น
-            </button>
-            <button onclick="applyInstructionPreset('roblox_luau')" class="px-2.5 py-1 rounded-xl text-xs bg-claude-bgLight dark:bg-claude-bgDark border border-claude-borderLight dark:border-claude-borderDark hover:border-claude-accent transition">
-              🎮 ผู้เชี่ยวชาญ Roblox Luau
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="px-5 py-3.5 border-t border-claude-borderLight dark:border-claude-borderDark flex items-center justify-between gap-2 bg-claude-bgLight/50 dark:bg-claude-bgDark/50">
-        <button onclick="clearCustomInstructions()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition">
-          ล้างคำสั่งทั้งหมด
-        </button>
-        <div class="flex items-center gap-2">
-          <button onclick="closeCustomInstructionsModal()" class="px-4 py-2 rounded-xl text-xs font-medium border border-claude-borderLight dark:border-claude-borderDark hover:bg-black/5 dark:hover:bg-white/5 transition">
-            ยกเลิก
-          </button>
-          <button onclick="saveCustomInstructions()" class="px-4 py-2 rounded-xl text-xs font-medium bg-claude-accent hover:bg-claude-accentHover text-white transition shadow-xs">
-            บันทึกคำสั่งกำหนดเอง
-          </button>
-        </div>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="card">
+      <label class="label">ใส่โค้ด Lua</label>
+      <textarea id="input" placeholder="วางโค้ด Lua ของคุณที่นี่..."></textarea>
+      <div class="row">
+        <input type="file" id="file" accept=".lua,.txt">
+        <button class="secondary" id="clearBtn" type="button">ล้างข้อมูล</button>
       </div>
     </div>
   </div>
 
-  <!-- Mobile Sidebar Backdrop -->
-  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/40 z-30 hidden md:hidden backdrop-blur-xs"></div>
-
-  <!-- LEFT SIDEBAR -->
-  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-claude-sidebarLight dark:bg-claude-sidebarDark border-r border-claude-borderLight dark:border-claude-borderDark flex flex-col justify-between transition-transform duration-200 -translate-x-full md:translate-x-0 shrink-0">
-    <!-- Top Section -->
-    <div class="p-3.5 flex flex-col gap-2.5">
-      <div class="flex items-center justify-between px-1.5 pt-1">
-        <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-lg bg-claude-accent/15 flex items-center justify-center text-claude-accent">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 1L14.3 8.6L21.5 6.5L16.2 12L21.5 17.5L14.3 15.4L12 23L9.7 15.4L2.5 17.5L7.8 12L2.5 6.5L9.7 8.6L12 1Z" />
-            </svg>
-          </div>
-          <span class="font-serif text-xl font-medium tracking-tight">Claude</span>
-        </div>
-        <button onclick="toggleSidebar()" title="พับเก็บแถบด้านข้าง" class="p-1.5 rounded-lg text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" />
-          </svg>
-        </button>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="card">
+      <label class="label">เข้ารหัส</label>
+      <div class="row">
+        <button class="primary" id="runBtn" type="button">เข้ารหัสหลายชั้น</button>
+        <span id="status"></span>
       </div>
-
-      <!-- New Chat Button -->
-      <button onclick="startNewChat()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-claude-cardLight dark:bg-claude-cardDark border border-claude-borderLight dark:border-claude-borderDark hover:border-claude-accent/60 shadow-2xs transition group">
-        <span class="flex items-center gap-2.5 font-medium text-sm">
-          <span class="w-5 h-5 rounded-full bg-claude-accent text-white flex items-center justify-center text-xs font-bold group-hover:scale-105 transition-transform">+</span>
-          แชทใหม่
-        </span>
-        <span class="text-[11px] text-claude-mutedLight dark:text-claude-mutedDark font-mono">⌘K</span>
-      </button>
-
-      <!-- Live Search Input -->
-      <div class="relative">
-        <svg class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-claude-mutedLight dark:text-claude-mutedDark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="11" cy="11" r="8" /><path stroke-linecap="round" d="M21 21l-4.35-4.35" />
-        </svg>
-        <input
-          type="text"
-          id="chat-search-input"
-          oninput="renderChatHistory()"
-          placeholder="ค้นหาประวัติการสนทนา..."
-          class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-claude-cardLight/70 dark:bg-claude-cardDark/70 border border-claude-borderLight dark:border-claude-borderDark focus:border-claude-accent focus:outline-none text-xs"
-        />
+      <div class="layerbar" id="bars"></div>
+      <div class="stats" id="stats" style="display:none">
+        <div class="stat"><span class="k">ขนาดเดิม</span><span class="v" id="szIn">-</span></div>
+        <div class="stat"><span class="k">หลังบีบอัด</span><span class="v" id="szComp">-</span></div>
+        <div class="stat"><span class="k">ขนาดผลลัพธ์</span><span class="v" id="szOut">-</span></div>
+        <div class="stat"><span class="k">จำนวนชั้น</span><span class="v" id="layerCountOut">-</span></div>
       </div>
-    </div>
-
-    <!-- Middle Section: Chat History -->
-    <div class="flex-1 overflow-y-auto px-3 py-1">
-      <div class="flex items-center justify-between px-2 pb-1.5">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-claude-mutedLight dark:text-claude-mutedDark">ประวัติการสนทนา</span>
-        <button onclick="clearAllChats()" title="ลบประวัติแชททั้งหมด" class="text-[11px] text-claude-mutedLight dark:text-claude-mutedDark hover:text-red-500 transition">
-          ล้างทั้งหมด
-        </button>
-      </div>
-      <div id="chat-history-list" class="flex flex-col gap-1"></div>
-    </div>
-
-    <!-- Bottom Section: Custom Instructions + Theme + Profile -->
-    <div class="p-3 border-t border-claude-borderLight dark:border-claude-borderDark flex flex-col gap-1.5">
-      <!-- Custom Instructions Button -->
-      <button onclick="openCustomInstructionsModal()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm text-claude-textLight dark:text-claude-textDark hover:bg-black/5 dark:hover:bg-white/5 transition">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-4 h-4 text-claude-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-          </svg>
-          <span>คำสั่งกำหนดเอง</span>
-        </span>
-        <span id="sidebar-ci-status" class="text-[10px] px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-claude-mutedLight dark:text-claude-mutedDark font-medium">ปิด</span>
-      </button>
-
-      <!-- Theme Toggle -->
-      <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm text-claude-mutedLight dark:text-claude-mutedDark hover:text-claude-textLight dark:hover:text-claude-textDark hover:bg-black/5 dark:hover:bg-white/5 transition">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-          </svg>
-          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
-          <span id="theme-label">โหมดมืด (Dark Mode)</span>
-        </span>
-        <span class="text-[10px] px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10" id="theme-badge">สว่าง</span>
-      </button>
-
-      <!-- User Profile -->
-      <div class="flex items-center gap-3 px-2.5 py-2 mt-0.5 rounded-xl bg-claude-cardLight/80 dark:bg-claude-cardDark/80 border border-claude-borderLight/80 dark:border-claude-borderDark/80">
-        <div class="w-8 h-8 rounded-full bg-claude-accent text-white font-serif font-medium flex items-center justify-center text-sm shrink-0">
-          M
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="text-sm font-medium truncate">คุณ Min</div>
-          <div class="text-[11px] text-claude-mutedLight dark:text-claude-mutedDark truncate">แผน Pro • ปฏิบัติตามคำสั่ง 100%</div>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- MAIN WORKSPACE -->
-  <div class="flex-1 flex flex-col min-w-0 h-full relative">
-
-    <!-- TOP HEADER -->
-    <header class="h-14 px-3 sm:px-5 border-b border-claude-borderLight/80 dark:border-claude-borderDark/80 flex items-center justify-between gap-2 shrink-0 bg-claude-bgLight/95 dark:bg-claude-bgDark/95 backdrop-blur-md z-20">
-      <div class="flex items-center gap-2 min-w-0">
-        <button onclick="toggleSidebar()" class="p-2 rounded-xl text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition md:hidden">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
-        </button>
-        <button id="desktop-expand-btn" onclick="toggleSidebar()" class="hidden p-2 rounded-xl text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition" title="แสดงแถบด้านข้าง">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></svg>
-        </button>
-
-        <!-- Current Chat Title -->
-        <div id="header-chat-title" class="font-serif text-base sm:text-lg font-medium truncate max-w-[180px] sm:max-w-xs md:max-w-md">
-          Claude AI
-        </div>
-      </div>
-
-      <!-- Right Header Controls: Custom Instructions Badge + Artifacts Button -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openCustomInstructionsModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-claude-borderLight dark:border-claude-borderDark bg-claude-cardLight dark:bg-claude-cardDark hover:border-claude-accent/60 text-xs font-medium transition">
-          <span id="header-ci-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
-          <span class="hidden sm:inline">คำสั่งกำหนดเอง</span>
-          <span id="header-ci-text" class="text-[11px] text-claude-mutedLight dark:text-claude-mutedDark">ค่าเริ่มต้น</span>
-        </button>
-
-        <button onclick="toggleArtifactPanel()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-claude-borderLight dark:border-claude-borderDark bg-claude-cardLight dark:bg-claude-cardDark hover:border-claude-accent/60 text-xs font-medium transition shadow-2xs">
-          <svg class="w-4 h-4 text-claude-accent" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14 3v4a1 1 0 001 1h4" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 21H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z" />
-          </svg>
-          <span>Artifacts</span>
-          <span id="artifact-count-badge" class="hidden px-1.5 py-0.2 rounded-full bg-claude-accent text-white text-[10px] font-bold">0</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- CONTENT SPLIT AREA -->
-    <div class="flex-1 flex overflow-hidden relative">
-
-      <!-- CHAT COLUMN -->
-      <main id="chat-column" class="flex-1 flex flex-col min-w-0 h-full">
-
-        <!-- Scrollable Messages Area -->
-        <div id="messages-scroll-area" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
-          <div class="max-w-3xl mx-auto h-full flex flex-col">
-
-            <!-- WELCOME SCREEN -->
-            <div id="welcome-screen" class="my-auto py-6 flex flex-col items-center text-center">
-              <div class="w-12 h-12 rounded-2xl bg-claude-accent/15 text-claude-accent flex items-center justify-center mb-5 shadow-2xs">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 1L14.3 8.6L21.5 6.5L16.2 12L21.5 17.5L14.3 15.4L12 23L9.7 15.4L2.5 17.5L7.8 12L2.5 6.5L9.7 8.6L12 1Z" />
-                </svg>
-              </div>
-
-              <h1 class="font-serif text-2xl sm:text-4xl font-normal tracking-tight mb-2.5 leading-snug">
-                สวัสดีครับคุณ Min วันนี้สั่งงานอะไรดีครับ?
-              </h1>
-              <p class="text-sm sm:text-base text-claude-mutedLight dark:text-claude-mutedDark max-w-xl mb-8">
-                พร้อมปฏิบัติตามคำสั่งของคุณอย่างเคร่งครัด 100% ทั้งการเขียนโค้ดฉบับสมบูรณ์ สร้างเว็บโต้ตอบใน Artifacts วิเคราะห์รูปภาพ หรือคิดวิเคราะห์เชิงลึก
-              </p>
-
-              <!-- 4 Actionable Prompt Cards -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl text-left">
-                <button onclick="useSuggestion('สร้างเว็บแอปพลิเคชันเครื่องคิดเลขวิทยาศาสตร์และแปลงหน่วยที่สวยงาม ใช้งานได้จริงทุกปุ่ม พร้อมประวัติการคำนวณ ในไฟล์ HTML เดียว')" class="p-4 rounded-2xl bg-claude-cardLight dark:bg-claude-cardDark border border-claude-borderLight dark:border-claude-borderDark hover:border-claude-accent/60 transition group shadow-2xs">
-                  <div class="flex items-center gap-2 text-claude-accent text-xs font-semibold mb-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-                    สร้างเว็บแอปใน Artifacts
-                  </div>
-                  <div class="text-sm font-medium group-hover:text-claude-accent transition-colors">สร้างเครื่องคิดเลขวิทยาศาสตร์และแปลงหน่วย</div>
-                  <div class="text-xs text-claude-mutedLight dark:text-claude-mutedDark mt-1">กดใช้งานและทดสอบได้จริงทันทีในแผงด้านขวา</div>
-                </button>
-
-                <button onclick="useSuggestion('เขียนสคริปต์ Roblox Luau สำหรับระบบร้านค้า (Shop System) ฝั่ง Server และ Client แบบสมบูรณ์ 100% พร้อมระบบตรวจสอบเงินและป้องกัน Exploit')" class="p-4 rounded-2xl bg-claude-cardLight dark:bg-claude-cardDark border border-claude-borderLight dark:border-claude-borderDark hover:border-claude-accent/60 transition group shadow-2xs">
-                  <div class="flex items-center gap-2 text-claude-accent text-xs font-semibold mb-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    เขียนโค้ดเกม / Luau / Python
-                  </div>
-                  <div class="text-sm font-medium group-hover:text-claude-accent transition-colors">เขียนระบบร้านค้า Roblox Luau ฉบับสมบูรณ์</div>
-                  <div class="text-xs text-claude-mutedLight dark:text-claude-mutedDark mt-1">โค้ดครบทุกบรรทัด ไม่มีตัวย่อหรือ TODO</div>
-                </button>
-
-                <button onclick="useSuggestion('ช่วยวางแผนธุรกิจ SaaS ขนาดเล็กสำหรับตลาดประเทศไทยในปี 2026 วิเคราะห์กลุ่มเป้าหมาย โครงสร้างราคา และแผนการตลาด 90 วันแรกอย่างละเอียด')" class="p-4 rounded-2xl bg-claude-cardLight dark:bg-claude-cardDark border border-claude-borderLight dark:border-claude-borderDark hover:border-claude-accent/60 transition group shadow-2xs">
-                  <div class="flex items-center gap-2 text-claude-accent text-xs font-semibold mb-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    วางแผนและวิเคราะห์เชิงลึก
-                  </div>
-                  <div class="text-sm font-medium group-hover:text-claude-accent transition-colors">วางแผนธุรกิจ SaaS สำหรับตลาดไทย 90 วัน</div>
-                  <div class="text-xs text-claude-mutedLight dark:text-claude-mutedDark mt-1">วิเคราะห์เป็นขั้นเป็นตอนพร้อมตารางสรุป</div>
-                </button>
-
-                <button onclick="useSuggestion('ช่วยร่างสัญญาจ้างพัฒนาเว็บไซต์ (Freelance Web Development Agreement) ภาษาไทยที่รัดกุม ครอบคลุมขอบเขตงาน งวดการชำระเงิน และลิขสิทธิ์โค้ด')" class="p-4 rounded-2xl bg-claude-cardLight dark:bg-claude-cardDark border border-claude-borderLight dark:border-claude-borderDark hover:border-claude-accent/60 transition group shadow-2xs">
-                  <div class="flex items-center gap-2 text-claude-accent text-xs font-semibold mb-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    ร่างเอกสารและสัญญาอาชีพ
-                  </div>
-                  <div class="text-sm font-medium group-hover:text-claude-accent transition-colors">ร่างสัญญาจ้างพัฒนาเว็บไซต์ภาษาไทย</div>
-                  <div class="text-xs text-claude-mutedLight dark:text-claude-mutedDark mt-1">เอกสารครบถ้วนพร้อมนำไปปรับใช้ได้ทันที</div>
-                </button>
-              </div>
-            </div>
-
-            <!-- MESSAGES LIST -->
-            <div id="messages-list" class="hidden flex-col gap-6 pb-6"></div>
-
-          </div>
-        </div>
-
-        <!-- COMPOSER AREA -->
-        <div class="px-4 sm:px-6 pb-4 pt-2 shrink-0 bg-gradient-to-t from-claude-bgLight via-claude-bgLight to-transparent dark:from-claude-bgDark dark:via-claude-bgDark">
-          <div class="max-w-3xl mx-auto">
-            <div class="rounded-2xl bg-claude-cardLight dark:bg-claude-cardDark border border-claude-borderLight dark:border-claude-borderDark focus-within:border-claude-accent/80 shadow-sm transition p-3">
-
-              <!-- Attachments Preview Strip (Images + Text/Code Files) -->
-              <div id="attachments-strip" class="hidden mb-2.5 flex flex-wrap gap-2"></div>
-
-              <!-- Auto-resizing Textarea -->
-              <textarea
-                id="chat-input"
-                rows="1"
-                placeholder="สั่งงานหรือถามคำถาม Claude ได้เลย... (วางรูปภาพ Ctrl+V หรือลากไฟล์มาวางได้)"
-                class="w-full bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-base placeholder:text-claude-mutedLight/70 dark:placeholder:text-claude-mutedDark/70 max-h-48 leading-relaxed"
-                oninput="autoResizeTextarea(this)"
-                onkeydown="handleInputKeydown(event)"
-                onpaste="handleClipboardPaste(event)"
-              ></textarea>
-
-              <!-- Composer Bottom Toolbar -->
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 mt-1.5 border-t border-claude-borderLight/60 dark:border-claude-borderDark/60">
-                <div class="flex items-center gap-1.5">
-                  <!-- Attach File / Image Button -->
-                  <input type="file" id="file-input" class="hidden" multiple accept="image/png,image/jpeg,image/webp,image/gif,.txt,.md,.js,.jsx,.ts,.tsx,.html,.css,.json,.csv,.py,.lua,.sql,.xml,.yaml,.yml" onchange="handleFileSelect(event)" />
-                  <button onclick="document.getElementById('file-input').click()" title="แนบรูปภาพหรือไฟล์โค้ด" class="w-8 h-8 rounded-xl border border-claude-borderLight dark:border-claude-borderDark hover:bg-black/5 dark:hover:bg-white/5 flex items-center justify-center text-claude-mutedLight dark:text-claude-mutedDark hover:text-claude-textLight dark:hover:text-claude-textDark transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                  </button>
-
-                  <!-- Extended Thinking Toggle -->
-                  <button id="thinking-toggle-btn" onclick="toggleExtendedThinking()" title="เปิด/ปิด โหมดคิดวิเคราะห์เชิงลึกทีละขั้นตอน" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-claude-borderLight dark:border-claude-borderDark text-xs font-medium text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                    </svg>
-                    <span class="hidden sm:inline">คิดวิเคราะห์เชิงลึก</span>
-                  </button>
-                </div>
-
-                <!-- Right Side: Model Selector + Send / Stop Button -->
-                <div class="flex items-center gap-2">
-                  <!-- Model Selector -->
-                  <div class="relative" id="model-dropdown-wrapper">
-                    <button onclick="toggleModelMenu()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition text-xs font-medium text-claude-mutedLight dark:text-claude-mutedDark hover:text-claude-textLight dark:hover:text-claude-textDark">
-                      <span id="selected-model-name" class="font-serif text-sm text-claude-textLight dark:text-claude-textDark">Claude Sonnet 4.6</span>
-                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                    </button>
-
-                    <!-- Upward Model Dropdown -->
-                    <div id="model-menu" class="hidden absolute right-0 bottom-full mb-2 w-76 sm:w-80 rounded-2xl bg-claude-cardLight dark:bg-claude-cardDark border border-claude-borderLight dark:border-claude-borderDark shadow-2xl p-1.5 z-50">
-                      <button onclick="selectModel('sonnet')" class="w-full text-left p-2.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition flex items-start justify-between gap-2 model-option" data-model="sonnet">
-                        <div>
-                          <div class="font-medium text-sm flex items-center gap-2">
-                            Claude Sonnet 4.6
-                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-claude-accent/15 text-claude-accent font-semibold">แนะนำ</span>
-                          </div>
-                          <p class="text-xs text-claude-mutedLight dark:text-claude-mutedDark mt-0.5">สมดุล & ฉลาดรอบด้าน เหมาะกับงานเขียนโค้ดและสร้างเว็บ</p>
-                        </div>
-                        <svg class="w-4 h-4 text-claude-accent shrink-0 mt-1 check-icon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                      </button>
-
-                      <button onclick="selectModel('opus')" class="w-full text-left p-2.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition flex items-start justify-between gap-2 model-option" data-model="opus">
-                        <div>
-                          <div class="font-medium text-sm">Claude Opus 4.6</div>
-                          <p class="text-xs text-claude-mutedLight dark:text-claude-mutedDark mt-0.5">วิเคราะห์และเขียนโค้ดขั้นสูงสุด ละเอียดรอบคอบทุกมิติ</p>
-                        </div>
-                        <svg class="w-4 h-4 text-claude-accent shrink-0 mt-1 check-icon hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                      </button>
-
-                      <button onclick="selectModel('haiku')" class="w-full text-left p-2.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition flex items-start justify-between gap-2 model-option" data-model="haiku">
-                        <div>
-                          <div class="font-medium text-sm">Claude Haiku 4.5</div>
-                          <p class="text-xs text-claude-mutedLight dark:text-claude-mutedDark mt-0.5">ตอบสนองรวดเร็วทันใจ กระชับ ตรงประเด็น</p>
-                        </div>
-                        <svg class="w-4 h-4 text-claude-accent shrink-0 mt-1 check-icon hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Send Button -->
-                  <button id="send-btn" onclick="sendMessage()" class="w-8 h-8 rounded-xl bg-claude-accent hover:bg-claude-accentHover text-white flex items-center justify-center transition shadow-xs" title="ส่งข้อความ">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" /></svg>
-                  </button>
-
-                  <!-- Stop Generation Button (Shown while generating) -->
-                  <button id="stop-btn" onclick="stopGeneration()" class="hidden w-8 h-8 rounded-xl bg-red-600 hover:bg-red-700 text-white flex items-center justify-center transition shadow-xs" title="หยุดการสร้างคำตอบ">
-                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </main>
-
-      <!-- RESIZABLE ARTIFACTS SPLIT PANEL -->
-      <aside id="artifact-panel" class="hidden fixed md:static inset-0 md:inset-auto z-30 md:w-[50%] bg-claude-cardLight dark:bg-claude-cardDark border-l border-claude-borderLight dark:border-claude-borderDark flex-col h-full shadow-2xl md:shadow-none">
-
-        <!-- Artifact Top Toolbar -->
-        <div class="h-14 px-3.5 border-b border-claude-borderLight dark:border-claude-borderDark flex items-center justify-between gap-2 shrink-0">
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="w-7 h-7 rounded-lg bg-claude-accent/15 text-claude-accent flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
-            </div>
-            <div class="min-w-0">
-              <div id="artifact-title" class="text-xs sm:text-sm font-semibold truncate">ไม่มีผลงานที่เลือก</div>
-              <!-- Version History Selector -->
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <select id="artifact-version-select" onchange="selectArtifactVersion(this.value)" class="hidden text-[11px] bg-claude-bgLight dark:bg-claude-bgDark border border-claude-borderLight dark:border-claude-borderDark rounded-md px-1.5 py-0.5 font-mono focus:outline-none focus:border-claude-accent">
-                </select>
-                <span id="artifact-subtitle" class="text-[11px] text-claude-mutedLight dark:text-claude-mutedDark truncate">HTML / โค้ดตัวอย่าง</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Controls: Preview/Code Tabs, Viewport Switcher, Refresh, Copy, Download, Open New Window, Close -->
-          <div class="flex items-center gap-1 shrink-0">
-            <div class="p-0.5 rounded-xl bg-claude-bgLight dark:bg-claude-bgDark border border-claude-borderLight dark:border-claude-borderDark flex items-center text-xs font-medium">
-              <button id="tab-preview-btn" onclick="switchArtifactTab('preview')" class="px-2.5 py-1 rounded-lg bg-claude-cardLight dark:bg-claude-cardDark shadow-2xs transition">
-                แสดงตัวอย่าง
-              </button>
-              <button id="tab-code-btn" onclick="switchArtifactTab('code')" class="px-2.5 py-1 rounded-lg text-claude-mutedLight dark:text-claude-mutedDark transition">
-                โค้ด
-              </button>
-            </div>
-
-            <!-- Viewport Toggle (Desktop / Mobile) -->
-            <button id="viewport-toggle-btn" onclick="toggleArtifactViewport()" title="สลับมุมมอง Desktop / มือถือ" class="hidden sm:flex p-1.5 rounded-xl text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition">
-              <svg id="viewport-icon-desktop" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
-              <svg id="viewport-icon-mobile" class="w-4 h-4 hidden text-claude-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-            </button>
-
-            <!-- Refresh Preview -->
-            <button onclick="refreshArtifactPreview()" title="รีเฟรชตัวอย่าง" class="p-1.5 rounded-xl text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            </button>
-
-            <!-- Copy Code -->
-            <button onclick="copyArtifactCode()" title="คัดลอกโค้ด" class="p-1.5 rounded-xl text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-            </button>
-
-            <!-- Download File -->
-            <button onclick="downloadArtifactFile()" title="ดาวน์โหลดไฟล์" class="p-1.5 rounded-xl text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            </button>
-
-            <!-- Open in New Window -->
-            <button onclick="openArtifactNewWindow()" title="เปิดในหน้าต่างใหม่" class="hidden sm:flex p-1.5 rounded-xl text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-            </button>
-
-            <!-- Close Panel -->
-            <button onclick="toggleArtifactPanel(false)" title="ปิดแผง Artifacts" class="p-1.5 rounded-xl text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Artifact Body -->
-        <div class="flex-1 overflow-hidden relative bg-[#EFECE6] dark:bg-[#161513] flex items-center justify-center">
-          <!-- Empty State -->
-          <div id="artifact-empty" class="h-full w-full flex flex-col items-center justify-center p-6 text-center text-claude-mutedLight dark:text-claude-mutedDark bg-claude-cardLight dark:bg-claude-cardDark">
-            <div class="w-12 h-12 rounded-2xl bg-claude-accent/10 text-claude-accent flex items-center justify-center mb-3">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-            </div>
-            <p class="font-medium text-sm text-claude-textLight dark:text-claude-textDark">ยังไม่มีผลงานในแผง Artifacts</p>
-            <p class="text-xs mt-1 max-w-xs">เมื่อ Claude เขียนโค้ดหรือสร้างหน้าเว็บ ผลงานจะปรากฏที่นี่พร้อมปุ่มทดสอบและดาวน์โหลดทันที</p>
-          </div>
-
-          <!-- Iframe Container (Supports Desktop 100% or Mobile 390px) -->
-          <div id="artifact-iframe-wrapper" class="hidden w-full h-full flex items-center justify-center transition-all duration-300">
-            <iframe id="artifact-iframe" sandbox="allow-scripts allow-forms allow-modals allow-popups" class="w-full h-full border-0 bg-white transition-all duration-300"></iframe>
-          </div>
-
-          <!-- Code View with Line Numbers -->
-          <div id="artifact-code-view" class="hidden w-full h-full overflow-auto bg-[#1A1917] py-4">
-            <table class="code-line-table" id="artifact-code-table"></table>
-          </div>
-        </div>
-      </aside>
-
     </div>
   </div>
 
-  <!-- APPLICATION LOGIC -->
-  <script>
-    // =========================================================================
-    // 1. STATE & CONSTANTS
-    // =========================================================================
-    const STORAGE_KEY_CHATS = 'claude_th_chats_v2';
-    const STORAGE_KEY_THEME = 'claude_th_theme_v2';
-    const STORAGE_KEY_CI = 'claude_th_custom_instructions_v2';
+  <div class="step" id="outCard" style="display:none">
+    <div class="step-num">3</div>
+    <div class="card">
+      <label class="label">ผลลัพธ์ (โค้ดที่เข้ารหัสแล้ว)</label>
+      <textarea id="output" readonly></textarea>
+      <div class="row">
+        <button class="accent2" id="copyBtn" type="button">คัดลอกโค้ด</button>
+        <input type="text" id="fname" style="flex:1;min-width:160px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;font-size:13px;font-family:var(--font-mono);min-width:0" value="obfuscated_lua">
+        <button class="secondary" id="dlBtn" type="button">ดาวน์โหลดไฟล์</button>
+      </div>
+      <p class="note">ไฟล์จะถูกบันทึกเป็นนามสกุล <b>.txt</b> — หลังดาวน์โหลดแล้วให้เปลี่ยนเป็น <b>.lua</b> ก่อนใช้งาน (เนื้อหาข้างในเป็นโค้ด Lua ใช้งานได้ปกติ) หรือกด “คัดลอกโค้ด” แล้ววางในไฟล์ .lua ของคุณเองก็ได้</p>
+    </div>
+  </div>
 
-    const MASTER_SYSTEM_PROMPT = `คุณคือ Claude ผู้ช่วย AI อัจฉริยะจาก Anthropic ที่ปฏิบัติตามคำสั่งของผู้ใช้อย่างเคร่งครัด 100% สมบูรณ์แบบ และตรงตามเจตนาทุกประการ
+  <footer>ประมวลผลทั้งหมดในเบราว์เซอร์ของคุณ — ไม่มีการส่งโค้ดออกไปที่ใด</footer>
+</div>
 
-กฎเหล็กในการปฏิบัติงาน (บังคับใช้ทุกคำตอบ):
-1. ปฏิบัติตามคำสั่งของผู้ใช้ทุกข้ออย่างครบถ้วนและตรงไปตรงมา ห้ามข้ามขั้นตอน ห้ามละเว้นเงื่อนไข และห้ามตอบแบบขอไปที
-2. เมื่อผู้ใช้สั่งให้เขียนโค้ด สร้างเว็บไซต์ แอปพลิเคชัน หรือสคริปต์:
-   - ต้องเขียนโค้ดฉบับสมบูรณ์ 100% ที่สามารถนำไปรันใช้งานได้จริงทันที
-   - ห้ามใช้ตัวย่อหรือละโค้ดไว้ เช่น "// ... existing code ...", "// TODO", "// ใส่โค้ดส่วนที่เหลือที่นี่", หรือ "..." เด็ดขาด
-   - หากเป็นหน้าเว็บหรือแอปพลิเคชัน ให้รวม HTML, CSS และ JavaScript ไว้ในบล็อกโค้ด \`\`\`html เดียวกันทั้งหมด เพื่อให้แสดงผลในแผง Artifacts ได้ทันที
-3. ตอบเป็นภาษาไทยที่สละสลวย เป็นธรรมชาติ ชัดเจน และจัดโครงสร้างด้วย Markdown อย่างเป็นระเบียบ (เว้นแต่ผู้ใช้จะสั่งให้ตอบเป็นภาษาอื่น)`;
+<script>
+const $=id=>document.getElementById(id);
+const barsEl=$('bars');
 
-    const MODELS = {
-      sonnet: {
-        id: 'sonnet',
-        name: 'Claude Sonnet 4.6',
-        persona: 'โหมดโมเดล: Claude Sonnet 4.6 — ให้คำตอบที่สมดุล ฉลาดรอบด้าน โค้ดสะอาดสมบูรณ์ และอธิบายเข้าใจง่าย'
-      },
-      opus: {
-        id: 'opus',
-        name: 'Claude Opus 4.6',
-        persona: 'โหมดโมเดล: Claude Opus 4.6 — วิเคราะห์และเขียนโค้ดขั้นสูงสุด คิดอย่างเป็นระบบ ละเอียดลึกซึ้ง ครอบคลุมทุกกรณีขอบเขต (Edge Cases)'
-      },
-      haiku: {
-        id: 'haiku',
-        name: 'Claude Haiku 4.5',
-        persona: 'โหมดโมเดล: Claude Haiku 4.5 — ตอบสนองรวดเร็วทันใจ กระชับ ตรงประเด็น ไม่อ้อมค้อม แต่ยังคงความครบถ้วนตามคำสั่ง 100%'
-      }
-    };
+$('file').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{$('input').value=r.result;};
+  r.readAsText(f,'utf-8');
+  const nm=f.name.replace(/\.[^.]+$/,'');
+  $('fname').value=nm+'_obfuscated';
+});
+$('clearBtn').addEventListener('click',()=>{
+  $('input').value='';$('file').value='';$('outCard').style.display='none';$('stats').style.display='none';
+  barsEl.innerHTML='';$('status').textContent='';$('status').className='';
+});
 
-    const INSTRUCTION_PRESETS = {
-      strict_coder: 'สวมบทบาทเป็น Principal Software Engineer:\n- เขียนโค้ดฉบับสมบูรณ์ 100% พร้อมใช้งานจริงทันที ห้ามใช้ตัวย่อหรือ TODO เด็ดขาด\n- ใส่คอมเมนต์อธิบายตรรกะสำคัญในโค้ดอย่างชัดเจน\n- จัดการ Error Handling และ Edge Cases ให้ครบถ้วน',
-      concise_direct: 'กฎการตอบ:\n- ตอบตรงประเด็นทันทีในย่อหน้าแรก ไม่อารัมภบท\n- ใช้หัวข้อย่อย (Bullet points) ที่กระชับและชัดเจน\n- ปฏิบัติตามเงื่อนไขที่สั่งอย่างเคร่งครัด 100%',
-      roblox_luau: 'สวมบทบาทเป็นผู้เชี่ยวชาญการพัฒนาเกม Roblox (Luau):\n- แยกโครงสร้าง ServerScriptService, ReplicatedStorage และ StarterPlayerScripts อย่างชัดเจน\n- ใช้ RemoteEvent / RemoteFunction อย่างปลอดภัยและตรวจสอบข้อมูลฝั่ง Server เสมอ\n- เขียนโค้ด Luau ฉบับสมบูรณ์ 100% ใช้งานได้จริงทันที'
-    };
-
-    let state = {
-      chats: [],
-      currentChatId: null,
-      selectedModel: 'sonnet',
-      extendedThinking: false,
-      customInstructions: '',
-      isGenerating: false,
-      abortController: null,
-      attachments: [], // Array of { id, name, type: 'image'|'text', mimeType, data, size }
-      artifacts: [], // Array of { id, version, title, lang, code, isRenderable }
-      activeArtifactId: null,
-      artifactTab: 'preview', // 'preview' | 'code'
-      artifactViewport: 'desktop', // 'desktop' | 'mobile'
-      isArtifactOpen: false,
-      isSidebarOpen: window.innerWidth >= 768
-    };
-
-    // =========================================================================
-    // 2. INITIALIZATION
-    // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      initTheme();
-      loadCustomInstructions();
-      loadChatsFromStorage();
-      configureMarked();
-      renderChatHistory();
-      renderCurrentChat();
-
-      document.addEventListener('keydown', (e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault();
-          startNewChat();
-        }
-      });
-
-      document.addEventListener('click', (e) => {
-        const wrapper = document.getElementById('model-dropdown-wrapper');
-        if (wrapper && !wrapper.contains(e.target)) {
-          document.getElementById('model-menu').classList.add('hidden');
-        }
-      });
-    });
-
-    function initTheme() {
-      const saved = localStorage.getItem(STORAGE_KEY_THEME);
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      applyTheme(saved ? saved === 'dark' : prefersDark);
-    }
-
-    function toggleTheme() {
-      const isDark = !document.documentElement.classList.contains('dark');
-      applyTheme(isDark);
-      localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
-    }
-
-    function applyTheme(isDark) {
-      document.documentElement.classList.toggle('dark', isDark);
-      document.getElementById('theme-label').textContent = isDark ? 'โหมดสว่าง (Light Mode)' : 'โหมดมืด (Dark Mode)';
-      document.getElementById('theme-badge').textContent = isDark ? 'มืด' : 'สว่าง';
-    }
-
-    // =========================================================================
-    // 3. CUSTOM INSTRUCTIONS (STRICT SYSTEM PROMPT INJECTION)
-    // =========================================================================
-    function loadCustomInstructions() {
-      state.customInstructions = localStorage.getItem(STORAGE_KEY_CI) || '';
-      updateCustomInstructionsBadge();
-    }
-
-    function openCustomInstructionsModal() {
-      document.getElementById('custom-instructions-input').value = state.customInstructions;
-      document.getElementById('custom-instructions-modal').classList.remove('hidden');
-    }
-
-    function closeCustomInstructionsModal() {
-      document.getElementById('custom-instructions-modal').classList.add('hidden');
-    }
-
-    function applyInstructionPreset(key) {
-      if (INSTRUCTION_PRESETS[key]) {
-        document.getElementById('custom-instructions-input').value = INSTRUCTION_PRESETS[key];
+/* ================= byte-level transforms ================= */
+function strToBytes(str){return new TextEncoder().encode(str);}
+function bytesToBase64(bytes){
+  let bin='';const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH){bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));}
+  return btoa(bin);
+}
+/* ================= LZSS-style compressor (runs on RAW source bytes,
+   before any obfuscation layer, so it works on highly-redundant text) ================= */
+function lzCompress(bytes){
+  const n=bytes.length,W=4096,MINLEN=3,MAXLEN=18,HSIZE=1<<16;
+  const head=new Int32Array(HSIZE).fill(-1);
+  const prev=new Int32Array(Math.max(n,1)).fill(-1);
+  const hashAt=i=>(i+2<n)?(((bytes[i]<<8)^(bytes[i+1]<<4)^bytes[i+2])&0xFFFF):-1;
+  function insert(i){const h=hashAt(i);if(h>=0){prev[i]=head[h];head[h]=i;}}
+  const out=[];let fp=-1,fb=0;
+  function flag(bit){if(fb===0){fp=out.length;out.push(0);}if(bit)out[fp]|=(1<<fb);fb=(fb+1)%8;}
+  let i=0;
+  while(i<n){
+    let bestLen=0,bestOff=0;
+    const h0=hashAt(i);
+    if(h0>=0){
+      let p=head[h0],tries=48;
+      while(p>=0 && (i-p)<=W && tries-->0){
+        let len=0;
+        while(len<MAXLEN && i+len<n && bytes[p+len]===bytes[i+len])len++;
+        if(len>bestLen){bestLen=len;bestOff=i-p;}
+        p=prev[p];
       }
     }
-
-    function saveCustomInstructions() {
-      const val = document.getElementById('custom-instructions-input').value.trim();
-      state.customInstructions = val;
-      localStorage.setItem(STORAGE_KEY_CI, val);
-      updateCustomInstructionsBadge();
-      closeCustomInstructionsModal();
-      showToast(val ? 'บันทึกคำสั่งกำหนดเองแล้ว AI จะปฏิบัติตามอย่างเคร่งครัด' : 'ล้างคำสั่งกำหนดเองแล้ว');
+    if(bestLen>=MINLEN){
+      flag(1);
+      const off1=bestOff-1;
+      out.push((bestLen-MINLEN)*16+Math.floor(off1/256));
+      out.push(off1%256);
+      const end=i+bestLen;
+      for(;i<end;i++)insert(i);
+    }else{
+      flag(0);out.push(bytes[i]);insert(i);i++;
     }
+  }
+  return {data:Uint8Array.from(out),origLen:n};
+}
+function rnd(max){return 1+Math.floor(Math.random()*max);}
+function modInverse(a,m){a=((a%m)+m)%m;for(let x=1;x<m;x++){if((a*x)%m===1)return x;}return 1;}
+function makePerm(size){
+  const arr=Array.from({length:size},(_,i)=>i);
+  for(let i=size-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=arr[i];arr[i]=arr[j];arr[j]=t;}
+  return arr;
+}
+function invertPerm(p){const inv=new Array(p.length);for(let j=0;j<p.length;j++)inv[p[j]]=j;return inv;}
 
-    function clearCustomInstructions() {
-      document.getElementById('custom-instructions-input').value = '';
-      saveCustomInstructions();
+function xorArr(b,k){for(let i=0;i<b.length;i++)b[i]^=k;}
+function addArr(b,k){for(let i=0;i<b.length;i++)b[i]=(b[i]+k)&255;}
+function subArr(b,k){for(let i=0;i<b.length;i++)b[i]=(b[i]-k)&255;}
+function reverseArr(b){b.reverse();}
+function swapPairsArr(b){for(let i=0;i+1<b.length;i+=2){const t=b[i];b[i]=b[i+1];b[i+1]=t;}}
+function rotateLeftArr(b,k){const n=b.length;if(n===0)return b;const kk=((k%n)+n)%n;const out=new Uint8Array(n);for(let i=0;i<n;i++)out[i]=b[(i+kk)%n];return out;}
+function nibbleSwapArr(b){for(let i=0;i<b.length;i++){const v=b[i];b[i]=((v&0x0F)<<4)|((v>>4)&0x0F);}}
+function rotl8(v,r){let hi=v;for(let i=0;i<r;i++){const msb=hi>=128?1:0;hi=((hi*2)%256)+msb;}return hi;}
+function bitRotArr(b,r){for(let i=0;i<b.length;i++)b[i]=rotl8(b[i],r);}
+// 16-bit LCG stream key-schedules: must match the Lua decoder exactly (byte-for-byte)
+function streamXor(b,seed){let s=seed;for(let i=0;i<b.length;i++){s=(s*25173+13849)%65536;b[i]^=(s%256);}}
+function streamXor2(b,seed){let s=seed;for(let i=0;i<b.length;i++){s=(s*36969+11979)%65536;b[i]^=(s%256);}}
+function affineArr(b,m,a){for(let i=0;i<b.length;i++)b[i]=(b[i]*m+a)&255;}
+function blockReverseArr(b,size){for(let i=0;i+size<=b.length;i+=size){let lo=i,hi=i+size-1;while(lo<hi){const t=b[lo];b[lo]=b[hi];b[hi]=t;lo++;hi--;}}}
+function blockPermuteArr(b,size,perm){for(let i=0;i+size<=b.length;i+=size){const blk=b.slice(i,i+size);for(let j=0;j<size;j++)b[i+j]=blk[perm[j]];}}
+function reverseBits8(v){let r=0;for(let i=0;i<8;i++){r=(r<<1)|(v&1);v>>=1;}return r&0xFF;}
+function bitReverseArr(b){for(let i=0;i<b.length;i++)b[i]=reverseBits8(b[i]);}
+function indexXorArr(b,k){for(let i=0;i<b.length;i++)b[i]^=((i*7+k)&255);}
+function sboxArr(b,sbox){for(let i=0;i<b.length;i++)b[i]=sbox[b[i]];}
+function sboxCfbArr(b,sbox,iv){let prev=iv;for(let i=0;i<b.length;i++){const c=sbox[b[i]^prev];b[i]=c;prev=c;}}
+function chainXorFwdArr(b){for(let i=1;i<b.length;i++)b[i]^=b[i-1];}
+function chainXorBackArr(b){for(let i=b.length-2;i>=0;i--)b[i]^=b[i+1];}
+function weightedChecksum(b){let s=0;for(let i=0;i<b.length;i++)s+=b[i]*(((i*31+17)%251)+1);return s%65521;}
+
+/* ================= layer pool (kind -> label + param generator + forward apply) ================= */
+// Each layer's JS "apply" runs the real transform here (encode side).
+// The matching inverse is generated as Lua source text in buildVM() below;
+// correctness of every (apply, inverse) pair was verified by an independent
+// round-trip simulation before wiring this up.
+const LAYER_LABELS={
+  XOR:'XOR คีย์หลัก', ADD:'บวกค่าคงที่', SUB:'ลบค่าคงที่', REVERSE:'สลับลำดับไบต์ทั้งหมด',
+  SWAPPAIRS:'สลับคู่ไบต์', ARRROT:'หมุนตำแหน่งอาร์เรย์', NIBBLE:'สลับนิบเบิล', BITROT:'หมุนบิตต่อไบต์',
+  STREAM1:'สตรีมคีย์ XOR (LCG-A)', STREAM2:'สตรีมคีย์ XOR (LCG-B)', AFFINE:'แปลงแบบอะฟฟีน mod 256',
+  BLOCKREV:'สลับบล็อก (กลับด้าน)', BLOCKPERM:'สลับตำแหน่งในบล็อก (สุ่ม)', BITREV8:'พลิกบิตต่อไบต์',
+  IDXXOR:'XOR อิงตำแหน่งไบต์', SBOX:'แทนค่าไบต์ (S-box)', CHAINXOR_FWD:'เชื่อมโซ่ XOR ไปข้างหน้า (CFB)',
+  CHAINXOR_BACK:'เชื่อมโซ่ XOR ย้อนกลับ', SBOXCFB:'สับเปลี่ยนไบต์แบบลูกโซ่ (S-box CFB)'
+};
+function genParams(kind){
+  switch(kind){
+    case 'XOR': return {k:rnd(255)};
+    case 'ADD': return {k:rnd(255)};
+    case 'SUB': return {k:rnd(255)};
+    case 'REVERSE': return {};
+    case 'SWAPPAIRS': return {};
+    case 'ARRROT': return {k:rnd(99999)};
+    case 'NIBBLE': return {};
+    case 'BITROT': return {r:1+Math.floor(Math.random()*7)};
+    case 'STREAM1': return {seed:rnd(65535)};
+    case 'STREAM2': return {seed:rnd(65535)};
+    case 'AFFINE': {const m=2*rnd(127)-1; return {m,a:rnd(255),minv:modInverse(m,256)};}
+    case 'BLOCKREV': return {size:2+Math.floor(Math.random()*7)};
+    case 'BLOCKPERM': {const size=3+Math.floor(Math.random()*6); const perm=makePerm(size); return {size,perm,inv:invertPerm(perm)};}
+    case 'BITREV8': return {};
+    case 'IDXXOR': return {k:rnd(255)};
+    case 'SBOX': {const sbox=makePerm(256); return {sbox,inv:invertPerm(sbox)};}
+    case 'CHAINXOR_FWD': return {};
+    case 'CHAINXOR_BACK': return {};
+    case 'SBOXCFB': {const sbox=makePerm(256); return {sbox,inv:invertPerm(sbox),iv:rnd(255)};}
+  }
+}
+function applyLayer(bytes,kind,p){
+  switch(kind){
+    case 'XOR': xorArr(bytes,p.k); return bytes;
+    case 'ADD': addArr(bytes,p.k); return bytes;
+    case 'SUB': subArr(bytes,p.k); return bytes;
+    case 'REVERSE': reverseArr(bytes); return bytes;
+    case 'SWAPPAIRS': swapPairsArr(bytes); return bytes;
+    case 'ARRROT': return rotateLeftArr(bytes,p.k);
+    case 'NIBBLE': nibbleSwapArr(bytes); return bytes;
+    case 'BITROT': bitRotArr(bytes,p.r); return bytes;
+    case 'STREAM1': streamXor(bytes,p.seed); return bytes;
+    case 'STREAM2': streamXor2(bytes,p.seed); return bytes;
+    case 'AFFINE': affineArr(bytes,p.m,p.a); return bytes;
+    case 'BLOCKREV': blockReverseArr(bytes,p.size); return bytes;
+    case 'BLOCKPERM': blockPermuteArr(bytes,p.size,p.perm); return bytes;
+    case 'BITREV8': bitReverseArr(bytes); return bytes;
+    case 'IDXXOR': indexXorArr(bytes,p.k); return bytes;
+    case 'SBOX': sboxArr(bytes,p.sbox); return bytes;
+    case 'CHAINXOR_FWD': chainXorFwdArr(bytes); return bytes;
+    case 'CHAINXOR_BACK': chainXorBackArr(bytes); return bytes;
+    case 'SBOXCFB': sboxCfbArr(bytes,p.sbox,p.iv); return bytes;
+  }
+}
+const MANDATORY_MIDDLE=['ADD','SUB','REVERSE','SWAPPAIRS','ARRROT','NIBBLE','BITROT','STREAM1','STREAM2','AFFINE','BLOCKREV','BLOCKPERM','BITREV8','IDXXOR','SBOX','CHAINXOR_BACK'];
+const BONUS_POOL=[...MANDATORY_MIDDLE,'SBOXCFB','SBOXCFB'];
+
+/* ================= metamorphic Lua decoder generator ================= */
+function randName(used){
+  const letters='abcdefghijklmnopqrstuvwxyz';
+  let name;
+  do{
+    const len=2+Math.floor(Math.random()*4);
+    name='_'+Array.from({length:len},()=>letters[Math.floor(Math.random()*letters.length)]).join('');
+  }while(used.has(name));
+  used.add(name);
+  return name;
+}
+function makeNames(){
+  const used=new Set();
+  const keys=['X','D','RL','s','n','t','t2','out','p','run','st','v','lo','hi','i','j','m','cs','z','H','BC','pc','ins','LZ','ob','ol'];
+  const N={};
+  keys.forEach(k=>N[k]=randName(used));
+  return N;
+}
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;}
+function randState(used){
+  let s;
+  do{s=100+Math.floor(Math.random()*89899);}while(used.has(s));
+  used.add(s);
+  return s;
+}
+
+// Returns the Lua source for the generic handler body of a given layer kind
+// (no per-instance values baked in — only runtime args a,b and the shared
+// locals in N). This is the exact Lua-side inverse of that kind's JS apply(),
+// verified against it ahead of time.
+function handlerBody(kind,N){
+  switch(kind){
+    case 'XOR': return 'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],a) end end';
+    case 'ADD_DEC': return 'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']=('+N.t+'['+N.i+']-a)%256 end end'; // undoes ADD
+    case 'SUB_DEC': return 'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']=('+N.t+'['+N.i+']+a)%256 end end'; // undoes SUB
+    case 'REVERSE': return 'function() local '+N.lo+','+N.hi+'=1,'+N.n+' while '+N.lo+'<'+N.hi+' do local '+N.v+'='+N.t+'['+N.lo+'];'+N.t+'['+N.lo+']='+N.t+'['+N.hi+'];'+N.t+'['+N.hi+']='+N.v+';'+N.lo+'='+N.lo+'+1;'+N.hi+'='+N.hi+'-1 end end';
+    case 'SWAPPAIRS': return 'function() for '+N.i+'=1,'+N.n+'-1,2 do local '+N.v+'='+N.t+'['+N.i+'];'+N.t+'['+N.i+']='+N.t+'['+N.i+'+1];'+N.t+'['+N.i+'+1]='+N.v+' end end';
+    case 'ARRROT': return 'function(a) if '+N.n+'>0 then '+N.t+'='+N.RL+'('+N.t+','+N.n+',('+N.n+'-a)%'+N.n+') end end';
+    case 'NIBBLE': return 'function() for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] local '+N.lo+'='+N.v+'%16 '+N.t+'['+N.i+']='+N.lo+'*16+('+N.v+'-'+N.lo+')/16 end end';
+    case 'BITROT': return 'function(a) for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] for '+N.j+'=1,a do local '+N.m+'=('+N.v+'>=128) and 1 or 0 '+N.v+'=('+N.v+'*2)%256+'+N.m+' end '+N.t+'['+N.i+']='+N.v+' end end';
+    case 'STREAM1': return 'function(a) local '+N.st+'=a for '+N.i+'=1,'+N.n+' do '+N.st+'=('+N.st+'*25173+13849)%65536 '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+N.st+'%256) end end';
+    case 'STREAM2': return 'function(a) local '+N.st+'=a for '+N.i+'=1,'+N.n+' do '+N.st+'=('+N.st+'*36969+11979)%65536 '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+N.st+'%256) end end';
+    case 'AFFINEINV': return 'function(a,b) for '+N.i+'=1,'+N.n+' do local '+N.v+'=('+N.t+'['+N.i+']-a)%256 '+N.t+'['+N.i+']=('+N.v+'*b)%256 end end';
+    case 'BLOCKREV': return 'function(a) local '+N.i+'=1 while '+N.i+'+a-1<='+N.n+' do local '+N.lo+','+N.hi+'='+N.i+','+N.i+'+a-1 while '+N.lo+'<'+N.hi+' do local '+N.v+'='+N.t+'['+N.lo+'];'+N.t+'['+N.lo+']='+N.t+'['+N.hi+'];'+N.t+'['+N.hi+']='+N.v+';'+N.lo+'='+N.lo+'+1;'+N.hi+'='+N.hi+'-1 end '+N.i+'='+N.i+'+a end end';
+    case 'BLOCKPERMINV': return 'function(a,b) local '+N.i+'=1 while '+N.i+'+b-1<='+N.n+' do local '+N.t2+'={} for '+N.j+'=1,b do '+N.t2+'['+N.j+']='+N.t+'['+N.i+'+'+N.j+'-1] end for '+N.j+'=1,b do '+N.t+'['+N.i+'+'+N.j+'-1]='+N.t2+'[a['+N.j+']] end '+N.i+'='+N.i+'+b end end';
+    case 'BITREV8': return 'function() for '+N.i+'=1,'+N.n+' do local '+N.v+'='+N.t+'['+N.i+'] local '+N.m+'=0 for '+N.j+'=1,8 do '+N.m+'='+N.m+'*2+('+N.v+'%2) '+N.v+'=('+N.v+'-'+N.v+'%2)/2 end '+N.t+'['+N.i+']='+N.m+' end end';
+    case 'IDXXOR': return 'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],(('+N.i+'-1)*7+a)%256) end end';
+    case 'SBOXINV': return 'function(a) for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']=a['+N.t+'['+N.i+']+1] end end';
+    case 'CHAINXORINV_FWD': return 'function() for '+N.i+'='+N.n+',2,-1 do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+N.t+'['+N.i+'-1]) end end';
+    case 'CHAINXORINV_BACK': return 'function() for '+N.i+'=1,'+N.n+'-1 do '+N.t+'['+N.i+']='+N.X+'('+N.t+'['+N.i+'],'+N.t+'['+N.i+'+1]) end end';
+    case 'NOOP': return 'function(a,b) local '+N.z+'=((a or 1)+(b or 0)) if '+N.z+'==987654321 then return '+N.z+' end end';
+    case 'SBOXCFBINV': return 'function(a,b) for '+N.i+'='+N.n+',2,-1 do '+N.t+'['+N.i+']='+N.X+'(a['+N.t+'['+N.i+']+1],'+N.t+'['+N.i+'-1]) end '+N.t+'[1]='+N.X+'(a['+N.t+'[1]+1],b) end';
+  }
+}
+// Maps an encode-side layer instance to the Lua decode handler kind + BC operands
+// needed to invert it. finalKeyExpr is only used for the one fixed XOR-first layer.
+function decodeInstr(step,N,finalKeyExpr){
+  const {kind,p}=step;
+  switch(kind){
+    case 'XOR': return {h:'XOR', ops:[finalKeyExpr]};
+    case 'ADD': return {h:'ADD_DEC', ops:[String(p.k)]};
+    case 'SUB': return {h:'SUB_DEC', ops:[String(p.k)]};
+    case 'REVERSE': return {h:'REVERSE', ops:[]};
+    case 'SWAPPAIRS': return {h:'SWAPPAIRS', ops:[]};
+    case 'ARRROT': { const kk='('+N.n+'>0 and ((('+p.k+')%'+N.n+')+'+N.n+')%'+N.n+' or 0)'; return {h:'ARRROT', ops:[kk]}; }
+    case 'NIBBLE': return {h:'NIBBLE', ops:[]};
+    case 'BITROT': return {h:'BITROT', ops:[String(8-p.r)]};
+    case 'STREAM1': return {h:'STREAM1', ops:[String(p.seed)]};
+    case 'STREAM2': return {h:'STREAM2', ops:[String(p.seed)]};
+    case 'AFFINE': return {h:'AFFINEINV', ops:[String(p.a), String(p.minv)]};
+    case 'BLOCKREV': return {h:'BLOCKREV', ops:[String(p.size)]};
+    case 'BLOCKPERM': { const lit='{'+p.inv.map(x=>x+1).join(',')+'}'; return {h:'BLOCKPERMINV', ops:[lit, String(p.size)]}; }
+    case 'BITREV8': return {h:'BITREV8', ops:[]};
+    case 'IDXXOR': return {h:'IDXXOR', ops:[String(p.k)]};
+    case 'SBOX': { const lit='{'+p.inv.join(',')+'}'; return {h:'SBOXINV', ops:[lit]}; }
+    case 'CHAINXOR_FWD': return {h:'CHAINXORINV_FWD', ops:[]};
+    case 'CHAINXOR_BACK': return {h:'CHAINXORINV_BACK', ops:[]};
+    case 'SBOXCFB': { const lit='{'+p.inv.join(',')+'}'; return {h:'SBOXCFBINV', ops:[lit, String(p.iv)]}; }
+  }
+}
+// splits the base64 payload into N pieces so the generated source never
+// contains one long contiguous base64 literal a bot could regex out directly
+function splitB64(str){
+  const parts=3+Math.floor(Math.random()*4); // 3-6 pieces
+  const bounds=[0];
+  for(let i=1;i<parts;i++) bounds.push(Math.floor(str.length*i/parts));
+  bounds.push(str.length);
+  const chunks=[];
+  for(let i=0;i<parts;i++) chunks.push(str.slice(bounds[i],bounds[i+1]));
+  return chunks;
+}
+function junkLine(used){
+  const a=randName(used),b=rnd(9000)+100;
+  const variants=[
+    'local '+a+'='+b+' if '+a+'<0 then error("x") end',
+    'local '+a+'=('+b+'*2)%251 if '+a+'==70000 then return nil end',
+    'local '+a+'=string.len("'+Array.from({length:4+Math.floor(Math.random()*4)},()=>'x').join('')+'") if '+a+'>999 then return nil end',
+  ];
+  return variants[Math.floor(Math.random()*variants.length)];
+}
+
+// VM-based obfuscation (Luraph-style): the decode steps are NOT written as inline
+// Lua statements. Each distinct operation is a generic opcode HANDLER (stored in a
+// dispatch table under a random numeric id), and the actual program is a BYTECODE
+// array of {opcode,operand,operand} entries processed by a tiny interpreter loop.
+// Handler ids are reused across repeated operations, a batch of handlers are
+// defined but never referenced by the bytecode at all (static dead code), and a
+// batch of NOOP instructions ARE referenced by the bytecode at random positions
+// but only touch throwaway locals (dynamic decoys: still "run" under a trace,
+// but carry no information about the real pipeline).
+function buildVM(N,used,encodeSeq,finalKeyExpr){
+  const usedIds=new Set();
+  // collect distinct Lua handler kinds actually needed for this run's decode
+  const neededH=new Set();
+  const bcReal=[];
+  for(let i=encodeSeq.length-1;i>=0;i--){
+    const d=decodeInstr(encodeSeq[i],N,finalKeyExpr);
+    neededH.add(d.h);
+    bcReal.push([d.h,...d.ops]);
+  }
+  neededH.add('NOOP');
+  const id={};
+  neededH.forEach(h=>{id[h]=randState(usedIds);});
+
+  // static-only decoys: defined, never referenced by any BC entry
+  const decoyCount=5+Math.floor(Math.random()*4);
+  const decoyLines=[];
+  for(let k=0;k<decoyCount;k++){
+    const did=randState(usedIds);
+    const zz=randName(used);
+    decoyLines.push(N.H+'['+did+']=function(a) local '+zz+'=((a or 1)*2) if '+zz+'==9999999 then return '+zz+' end end\n');
+  }
+  const handlerLines=[...neededH].map(h=>N.H+'['+id[h]+']='+handlerBody(h,N)+'\n');
+  const allLines=shuffle(handlerLines.concat(decoyLines));
+
+  // per-run random slot layout: which of the 3 table positions holds the opcode
+  // id vs the two operands changes every run, so a bot can't just assume ins[1]
+  // is always the opcode — it has to re-derive the layout each time.
+  const order=shuffle([0,1,2]); // slot i holds role order[i] (0=opcode,1=a,2=b)
+  const opSlot=order.indexOf(0)+1, aSlot=order.indexOf(1)+1, bSlot=order.indexOf(2)+1;
+  function triplet(opId,a,b){
+    const roles=[String(opId), a!==undefined?String(a):'0', b!==undefined?String(b):'0'];
+    return '{'+order.map(r=>roles[r]).join(',')+'}';
+  }
+
+  // real bytecode entries (opId kept as a number for now), NOOPs spliced in at random spots
+  const entries=bcReal.map(e=>({opId:id[e[0]], a:e[1], b:e[2]}));
+  const noopCount=6+Math.floor(Math.random()*5);
+  for(let k=0;k<noopCount;k++){
+    const pos=Math.floor(Math.random()*(entries.length+1));
+    entries.splice(pos,0,{opId:id['NOOP'], a:rnd(90000), b:rnd(90000)});
+  }
+  // mask every stored opcode id with a position-dependent value (final index,
+  // after NOOPs are placed): the bytecode table alone no longer holds real
+  // handler ids, the interpreter must recompute mask(pc) each step to unmask.
+  const bc=entries.map((e,idx)=>triplet(e.opId^(((idx+1)*7+13)%251), e.a, e.b));
+
+  let out='local '+N.H+'={}\n';
+  allLines.forEach(l=>{out+=l;});
+  out+='local '+N.BC+'={'+bc.join(',')+'}\n';
+  const maskExpr='((('+N.pc+'*7+13)%251))';
+  out+='for '+N.pc+'=1,#'+N.BC+' do local '+N.ins+'='+N.BC+'['+N.pc+'] '+N.H+'['+N.X+'('+N.ins+'['+opSlot+'],'+maskExpr+')]('+N.ins+'['+aSlot+'],'+N.ins+'['+bSlot+']) end\n';
+  return out;
+}
+
+function luaWrap(b64,encodeSeq,keys,origLen){
+  const N=makeNames();
+  const used=new Set(Object.values(N));
+  const J=()=>junkLine(used)+'\n';
+  let out='';
+  out+='local function '+N.X+'(a,b) local r,p=0,1 while a>0 or b>0 do local da,db=a%2,b%2 if da~=db then r=r+p end a=(a-da)/2;b=(b-db)/2;p=p*2 end return r end\n';
+  out+="local function "+N.D+"(a) local "+N.m+"='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/' a=a:gsub('[^'.."+N.m+"..'=]','') return (a:gsub('.',function(x) if x=='=' then return '' end local f="+N.m+":find(x,1,true)-1 local r='' for i=6,1,-1 do r=r..(f%2^i-f%2^(i-1)>0 and '1' or '0') end return r end):gsub('%d%d%d?%d?%d?%d?%d?%d?',function(x) if #x~=8 then return '' end local c=0 for i=1,8 do c=c+(x:sub(i,i)=='1' and 2^(8-i) or 0) end return string.char(c) end)) end\n";
+  out+='local function '+N.RL+'(t,n,k) if n==0 then return t end local kk=((k%n)+n)%n local out={} for j=1,n do out[j]=t[((j-1+kk)%n)+1] end return out end\n';
+  // LZSS-style decompressor: undoes lzCompress() from the JS side. src/srcLen are
+  // the already-decoded (unobfuscated) compressed bytes; origLen is baked in below.
+  out+='local function '+N.LZ+'(src,origLen) local '+N.ob+'={} local '+N.i+'=1 local '+N.j+'=0 while '+N.j+'<origLen do local fg=src['+N.i+'] '+N.i+'='+N.i+'+1 local bi=0 while bi<8 and '+N.j+'<origLen do local bit=math.floor(fg/(2^bi))%2 if bit==1 then local b1=src['+N.i+'] local b2=src['+N.i+'+1] '+N.i+'='+N.i+'+2 local lenm3=math.floor(b1/16) local hi=b1%16 local off=hi*256+b2+1 local len=lenm3+3 local start='+N.j+'-off+1 for k=0,len-1 do '+N.j+'='+N.j+'+1 '+N.ob+'['+N.j+']='+N.ob+'[start+k] end else local b=src['+N.i+'] '+N.i+'='+N.i+'+1 '+N.j+'='+N.j+'+1 '+N.ob+'['+N.j+']=b end bi=bi+1 end end return '+N.ob+' end\n';
+  out+=J();
+  const chunks=splitB64(b64);
+  const chunkNames=chunks.map(()=>randName(used));
+  const declOrder=shuffle(chunkNames.map((_,i)=>i));
+  declOrder.forEach(i=>{out+='local '+chunkNames[i]+'="'+chunks[i]+'"\n';});
+  out+='local '+N.s+'='+N.D+'('+chunkNames.join('..')+')\n';
+  out+='local '+N.n+'=#'+N.s+'\n';
+  out+='local '+N.t+'={}\n';
+  out+='for '+N.i+'=1,'+N.n+' do '+N.t+'['+N.i+']='+N.s+':byte('+N.i+') end\n';
+  out+=J();
+  // integrity check: position-weighted checksum of the raw (still fully encoded)
+  // bytes, folded into the final XOR layer's key below — any tamper anywhere in
+  // the byte stream changes this sum, which corrupts the very last decode step.
+  out+='local '+N.cs+'=0\n';
+  out+='for '+N.i+'=1,'+N.n+' do '+N.cs+'='+N.cs+'+'+N.t+'['+N.i+']*(((('+N.i+'-1)*31+17)%251)+1) end\n';
+  out+=N.cs+'=('+N.cs+')%65521\n';
+  out+=J();
+  const finalKeyExpr='((((' +keys.k1+')+('+N.cs+'-('+keys.expectedSum+')))%256)+256)%256';
+  // all decode steps run through the VM (opcode table + bytecode array + interpreter loop)
+  out+=buildVM(N,used,encodeSeq,finalKeyExpr);
+  out+=J();
+  out+='local '+N.ol+'='+origLen+'\n';
+  out+='local '+N.t2+'='+N.LZ+'('+N.t+','+N.ol+')\n';
+  out+=J();
+  out+='local '+N.out+'={}\n';
+  out+='for '+N.i+'=1,'+N.ol+' do '+N.out+'['+N.i+']=string.char('+N.t2+'['+N.i+']) end\n';
+  out+='local '+N.p+'=table.concat('+N.out+')\n';
+  out+='local '+N.run+'=load or loadstring\n';
+  out+='return '+N.run+'('+N.p+')()';
+  return out;
+}
+
+/* ================= main obfuscate pipeline ================= */
+async function obfuscate(code){
+  const rawBytes=strToBytes(code).slice();
+  const {data:compBytes,origLen}=lzCompress(rawBytes);
+  let bytes=compBytes.slice();
+  const k1=rnd(255);
+
+  // build this run's random layer sequence: fixed XOR-first (checksum-linked key,
+  // filled in after encoding), every mandatory middle kind once in random order,
+  // plus 5-9 random bonus repeats, then fixed forward-chain-xor last.
+  let middle=MANDATORY_MIDDLE.map(kind=>({kind,p:genParams(kind)}));
+  const bonusCount=5+Math.floor(Math.random()*5);
+  for(let i=0;i<bonusCount;i++){
+    const kind=BONUS_POOL[Math.floor(Math.random()*BONUS_POOL.length)];
+    middle.push({kind,p:genParams(kind)});
+  }
+  shuffle(middle);
+  const seq=[{kind:'XOR',p:{k:k1}}, ...middle, {kind:'CHAINXOR_FWD',p:{}}];
+
+  barsEl.innerHTML='';
+  seq.forEach(()=>{const s=document.createElement('span');barsEl.appendChild(s);});
+  const counters={};
+  const dispNames=seq.map(step=>{
+    counters[step.kind]=(counters[step.kind]||0)+1;
+    const base=LAYER_LABELS[step.kind];
+    return counters[step.kind]>1 ? base+' #'+counters[step.kind] : base;
+  });
+
+  for(let i=0;i<seq.length;i++){
+    bytes=applyLayer(bytes,seq[i].kind,seq[i].p);
+    barsEl.children[i].classList.add('on');
+    $('status').textContent='ชั้นที่ '+(i+1)+'/'+seq.length+': '+dispNames[i]+' ...';
+    await new Promise(r=>setTimeout(r,14));
+  }
+  const expectedSum=weightedChecksum(bytes);
+  const b64=bytesToBase64(bytes);
+  const lua=luaWrap(b64,seq,{k1,expectedSum},origLen);
+  return {lua,layerCount:seq.length,origLen,compLen:compBytes.length};
+}
+
+$('runBtn').addEventListener('click',async()=>{
+  const code=$('input').value;
+  if(!code.trim()){$('status').textContent='กรุณาใส่โค้ดก่อน';$('status').className='warn';return;}
+  $('status').className='';
+  $('runBtn').disabled=true;
+  const inSize=new TextEncoder().encode(code).length;
+  const {lua:result,layerCount,compLen}=await obfuscate(code);
+  const outSize=new TextEncoder().encode(result).length;
+  $('output').value=result;
+  $('szIn').textContent=fmt(inSize);
+  $('szComp').textContent=fmt(compLen)+' ('+Math.round(100-100*compLen/inSize)+'% เล็กลง)';
+  $('szOut').textContent=fmt(outSize);
+  $('layerCountOut').textContent=layerCount;
+  $('stats').style.display='flex';
+  $('outCard').style.display='block';
+  $('status').textContent='เข้ารหัสสำเร็จ ✓ ('+layerCount+' ชั้น)';
+  $('status').className='ok';
+  $('runBtn').disabled=false;
+});
+
+function fmt(n){
+  if(n<1024)return n+' B';
+  if(n<1024*1024)return (n/1024).toFixed(1)+' KB';
+  return (n/1024/1024).toFixed(2)+' MB';
+}
+
+$('copyBtn').addEventListener('click',async()=>{
+  const data=$('output').value;
+  if(!data)return;
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(data);
+    }else{
+      throw new Error('no-clipboard-api');
     }
-
-    function updateCustomInstructionsBadge() {
-      const active = Boolean(state.customInstructions.trim());
-      const dot = document.getElementById('header-ci-dot');
-      const text = document.getElementById('header-ci-text');
-      const sideStatus = document.getElementById('sidebar-ci-status');
-
-      if (active) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-        text.textContent = 'เปิดใช้งานอยู่';
-        text.className = 'text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold';
-        sideStatus.textContent = 'เปิด';
-        sideStatus.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-gray-400';
-        text.textContent = 'ค่าเริ่มต้น';
-        text.className = 'text-[11px] text-claude-mutedLight dark:text-claude-mutedDark';
-        sideStatus.textContent = 'ปิด';
-        sideStatus.className = 'text-[10px] px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-claude-mutedLight dark:text-claude-mutedDark font-medium';
-      }
+    $('status').textContent='คัดลอกโค้ดแล้ว ✓';
+    $('status').className='ok';
+  }catch(err){
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=data;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.focus();ta.select();
+      const okCopy=document.execCommand('copy');
+      ta.remove();
+      if(okCopy){$('status').textContent='คัดลอกโค้ดแล้ว ✓';$('status').className='ok';}
+      else throw new Error('execCommand-failed');
+    }catch(err2){
+      $('output').focus();$('output').select();
+      $('status').textContent='คัดลอกอัตโนมัติไม่ได้ กรุณากด Ctrl+C / แตะค้างแล้วเลือกคัดลอกเอง';
+      $('status').className='warn';
     }
+  }
+});
 
-    // =========================================================================
-    // 4. SIDEBAR, MODEL & EXTENDED THINKING CONTROLS
-    // =========================================================================
-    function toggleSidebar(forceState) {
-      const sidebar = document.getElementById('sidebar');
-      const backdrop = document.getElementById('sidebar-backdrop');
-      const desktopExpandBtn = document.getElementById('desktop-expand-btn');
-      const next = typeof forceState === 'boolean' ? forceState : !state.isSidebarOpen;
-      state.isSidebarOpen = next;
-
-      if (window.innerWidth < 768) {
-        sidebar.classList.toggle('-translate-x-full', !next);
-        backdrop.classList.toggle('hidden', !next);
-      } else {
-        sidebar.classList.toggle('hidden', !next);
-        desktopExpandBtn.classList.toggle('hidden', next);
-      }
+$('dlBtn').addEventListener('click',async()=>{
+  const data=$('output').value;
+  if(!data){return;}
+  let name=($('fname').value||'obfuscated_lua').trim();
+  name=name.replace(/\.[^.]*$/,'');
+  const downloads=await (window.claude?.use ? window.claude.use('downloads') : Promise.resolve(null));
+  if(downloads){
+    try{
+      await downloads.save({filename:name+'.txt',data:data});
+      $('status').textContent='ดาวน์โหลดไฟล์แล้ว ✓';
+      $('status').className='ok';
+    }catch(err){
+      $('status').textContent='ไม่สามารถดาวน์โหลดได้: '+(err&&err.code||'unknown');
+      $('status').className='warn';
     }
-
-    function toggleModelMenu() {
-      document.getElementById('model-menu').classList.toggle('hidden');
-    }
-
-    function selectModel(modelKey) {
-      if (!MODELS[modelKey]) return;
-      state.selectedModel = modelKey;
-      document.getElementById('selected-model-name').textContent = MODELS[modelKey].name;
-      document.querySelectorAll('.model-option').forEach(btn => {
-        btn.querySelector('.check-icon').classList.toggle('hidden', btn.dataset.model !== modelKey);
-      });
-      document.getElementById('model-menu').classList.add('hidden');
-      showToast(`เลือกโมเดล ${MODELS[modelKey].name}`);
-    }
-
-    function toggleExtendedThinking() {
-      state.extendedThinking = !state.extendedThinking;
-      const btn = document.getElementById('thinking-toggle-btn');
-      if (state.extendedThinking) {
-        btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-claude-accent bg-claude-accent/15 text-claude-accent text-xs font-semibold transition';
-        showToast('เปิดโหมดคิดวิเคราะห์เชิงลึก (Extended Thinking)');
-      } else {
-        btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-claude-borderLight dark:border-claude-borderDark text-xs font-medium text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition';
-        showToast('ปิดโหมดคิดวิเคราะห์เชิงลึก');
-      }
-    }
-
-    // =========================================================================
-    // 5. CHAT HISTORY MANAGEMENT (SAVE, SEARCH, RENAME, DELETE)
-    // =========================================================================
-    function loadChatsFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_CHATS);
-        state.chats = raw ? JSON.parse(raw) : [];
-        if (state.chats.length > 0) state.currentChatId = state.chats[0].id;
-      } catch (e) {
-        state.chats = [];
-      }
-    }
-
-    function saveChatsToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY_CHATS, JSON.stringify(state.chats));
-      } catch (e) {
-        showToast('พื้นที่จัดเก็บข้อมูลเต็ม แนะนำให้ลบแชทเก่าบางส่วน', 'error');
-      }
-    }
-
-    function startNewChat() {
-      if (state.isGenerating) stopGeneration();
-      state.currentChatId = null;
-      state.artifacts = [];
-      state.activeArtifactId = null;
-      state.attachments = [];
-      renderAttachmentsStrip();
-      renderChatHistory();
-      renderCurrentChat();
-      renderArtifactPanel();
-      if (window.innerWidth < 768) toggleSidebar(false);
-      document.getElementById('chat-input').focus();
-    }
-
-    function switchChat(chatId) {
-      if (state.isGenerating) return;
-      state.currentChatId = chatId;
-      state.activeArtifactId = null;
-      renderChatHistory();
-      renderCurrentChat();
-      if (state.artifacts.length > 0) {
-        state.activeArtifactId = state.artifacts[state.artifacts.length - 1].id;
-        renderArtifactPanel();
-      } else {
-        renderArtifactPanel();
-      }
-      if (window.innerWidth < 768) toggleSidebar(false);
-    }
-
-    function startRenameChat(e, chatId) {
-      e.stopPropagation();
-      const chat = state.chats.find(c => c.id === chatId);
-      if (!chat) return;
-      const titleSpan = document.getElementById(`chat-title-${chatId}`);
-      if (!titleSpan) return;
-
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.value = chat.title;
-      input.className = 'w-full bg-claude-bgLight dark:bg-claude-bgDark border border-claude-accent rounded-lg px-2 py-0.5 text-xs focus:outline-none';
-      input.onclick = (ev) => ev.stopPropagation();
-
-      const commitRename = () => {
-        const newTitle = input.value.trim();
-        if (newTitle) {
-          chat.title = newTitle;
-          saveChatsToStorage();
-        }
-        renderChatHistory();
-        updateHeaderTitle();
-      };
-
-      input.onkeydown = (ev) => {
-        if (ev.key === 'Enter') { ev.preventDefault(); commitRename(); }
-        if (ev.key === 'Escape') { renderChatHistory(); }
-      };
-      input.onblur = commitRename;
-
-      titleSpan.replaceWith(input);
-      input.focus();
-      input.select();
-    }
-
-    function deleteChat(e, chatId) {
-      e.stopPropagation();
-      state.chats = state.chats.filter(c => c.id !== chatId);
-      saveChatsToStorage();
-      if (state.currentChatId === chatId) {
-        state.currentChatId = state.chats.length > 0 ? state.chats[0].id : null;
-        state.artifacts = [];
-        state.activeArtifactId = null;
-        renderArtifactPanel();
-      }
-      renderChatHistory();
-      renderCurrentChat();
-      showToast('ลบประวัติการสนทนาแล้ว');
-    }
-
-    function clearAllChats() {
-      if (state.chats.length === 0) return;
-      state.chats = [];
-      state.currentChatId = null;
-      state.artifacts = [];
-      state.activeArtifactId = null;
-      saveChatsToStorage();
-      renderChatHistory();
-      renderCurrentChat();
-      renderArtifactPanel();
-      showToast('ล้างประวัติการสนทนาทั้งหมดเรียบร้อย');
-    }
-
-    function renderChatHistory() {
-      const container = document.getElementById('chat-history-list');
-      const query = (document.getElementById('chat-search-input')?.value || '').trim().toLowerCase();
-
-      const filtered = query
-        ? state.chats.filter(c =>
-            (c.title || '').toLowerCase().includes(query) ||
-            c.messages.some(m => (m.content || '').toLowerCase().includes(query))
-          )
-        : state.chats;
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="px-2.5 py-6 text-xs text-claude-mutedLight dark:text-claude-mutedDark text-center">${query ? 'ไม่พบแชทที่ค้นหา' : 'ยังไม่มีประวัติการสนทนา'}</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(chat => {
-        const isActive = chat.id === state.currentChatId;
-        return `
-          <div onclick="switchChat('${chat.id}')" class="group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl cursor-pointer text-sm transition ${
-            isActive
-              ? 'bg-claude-cardLight dark:bg-claude-cardDark font-medium shadow-2xs border border-claude-borderLight dark:border-claude-borderDark'
-              : 'text-claude-mutedLight dark:text-claude-mutedDark hover:bg-black/5 dark:hover:bg-white/5 hover:text-claude-textLight dark:hover:text-claude-textDark'
-          }">
-            <span id="chat-title-${chat.id}" class="truncate flex-1 text-xs sm:text-sm">${escapeHtml(chat.title || 'สนทนาใหม่')}</span>
-            <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition shrink-0">
-              <button onclick="startRenameChat(event, '${chat.id}')" title="เปลี่ยนชื่อแชท" class="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-              </button>
-              <button onclick="deleteChat(event, '${chat.id}')" title="ลบแชท" class="p-1 rounded-lg hover:bg-red-500/15 hover:text-red-500 transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function updateHeaderTitle() {
-      const chat = state.chats.find(c => c.id === state.currentChatId);
-      document.getElementById('header-chat-title').textContent = chat ? chat.title : 'Claude AI';
-    }
-
-    // =========================================================================
-    // 6. MULTIMODAL FILE & IMAGE ATTACHMENTS (FILE PICKER, DRAG-DROP, PASTE)
-    // =========================================================================
-    function handleDragOver(e) {
-      e.preventDefault();
-      document.getElementById('drop-overlay').classList.remove('hidden');
-    }
-
-    document.addEventListener('dragleave', (e) => {
-      if (e.relatedTarget === null) {
-        document.getElementById('drop-overlay').classList.add('hidden');
-      }
-    });
-
-    function handleDrop(e) {
-      e.preventDefault();
-      document.getElementById('drop-overlay').classList.add('hidden');
-      if (e.dataTransfer?.files?.length) {
-        processFiles(Array.from(e.dataTransfer.files));
-      }
-    }
-
-    function handleClipboardPaste(e) {
-      const items = e.clipboardData?.items;
-      if (!items) return;
-      const files = [];
-      for (const item of items) {
-        if (item.kind === 'file') {
-          const f = item.getAsFile();
-          if (f) files.push(f);
-        }
-      }
-      if (files.length > 0) {
-        e.preventDefault();
-        processFiles(files);
-      }
-    }
-
-    function handleFileSelect(e) {
-      if (e.target.files?.length) {
-        processFiles(Array.from(e.target.files));
-      }
-      e.target.value = '';
-    }
-
-    function processFiles(fileList) {
-      fileList.forEach(file => {
-        if (file.size > 4 * 1024 * 1024) {
-          showToast(`ไฟล์ "${file.name}" มีขนาดใหญ่เกิน 4MB`, 'error');
-          return;
-        }
-
-        const isImage = file.type.startsWith('image/');
-        const reader = new FileReader();
-
-        reader.onload = (ev) => {
-          const result = ev.target.result;
-          if (isImage) {
-            const base64Data = result.split(',')[1];
-            state.attachments.push({
-              id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-              name: file.name || 'pasted-image.png',
-              type: 'image',
-              mimeType: file.type,
-              data: base64Data,
-              previewUrl: result,
-              size: formatBytes(file.size)
-            });
-          } else {
-            state.attachments.push({
-              id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-              name: file.name,
-              type: 'text',
-              mimeType: file.type || 'text/plain',
-              data: result,
-              size: formatBytes(file.size)
-            });
-          }
-          renderAttachmentsStrip();
-          showToast(`แนบ "${file.name || 'รูปภาพ'}" สำเร็จ`);
-        };
-
-        if (isImage) reader.readAsDataURL(file);
-        else reader.readAsText(file);
-      });
-    }
-
-    function removeAttachment(attId) {
-      state.attachments = state.attachments.filter(a => a.id !== attId);
-      renderAttachmentsStrip();
-    }
-
-    function renderAttachmentsStrip() {
-      const strip = document.getElementById('attachments-strip');
-      if (state.attachments.length === 0) {
-        strip.classList.add('hidden');
-        strip.innerHTML = '';
-        return;
-      }
-
-      strip.classList.remove('hidden');
-      strip.innerHTML = state.attachments.map(att => {
-        if (att.type === 'image') {
-          return `
-            <div class="relative group rounded-xl overflow-hidden border border-claude-borderLight dark:border-claude-borderDark w-16 h-16 shrink-0 bg-black/5">
-              <img src="${att.previewUrl}" alt="${escapeHtml(att.name)}" class="w-full h-full object-cover" />
-              <button onclick="removeAttachment('${att.id}')" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center text-xs hover:bg-red-600 transition" title="ลบรูปภาพ">×</button>
-            </div>
-          `;
-        }
-        return `
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-claude-bgLight dark:bg-claude-bgDark border border-claude-borderLight dark:border-claude-borderDark text-xs">
-            <svg class="w-4 h-4 text-claude-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            <span class="font-medium max-w-[160px] truncate">${escapeHtml(att.name)}</span>
-            <span class="text-claude-mutedLight dark:text-claude-mutedDark">${att.size}</span>
-            <button onclick="removeAttachment('${att.id}')" class="hover:text-red-500 transition font-bold ml-1">×</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function formatBytes(bytes) {
-      if (bytes < 1024) return bytes + ' B';
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
-    }
-
-    // =========================================================================
-    // 7. GEMINI API ENGINE (MULTI-TURN + VISION + SYSTEM PROMPT + ABORT)
-    // =========================================================================
-    async function callGeminiAPI(messagesHistory, signal) {
-      const apiKey = ""; // Canvas Runtime API Key
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      // Build Strict Combined System Instruction
-      const systemParts = [
-        MASTER_SYSTEM_PROMPT,
-        MODELS[state.selectedModel].persona
-      ];
-
-      if (state.customInstructions.trim()) {
-        systemParts.push(`\n=== คำสั่งกำหนดเองของผู้ใช้ (ต้องปฏิบัติตามอย่างเคร่งครัด 100%) ===\n${state.customInstructions.trim()}`);
-      }
-
-      if (state.extendedThinking) {
-        systemParts.push(`\n=== โหมดคิดวิเคราะห์เชิงลึก (Extended Thinking) ===\nก่อนให้คำตอบสุดท้าย คุณต้องแสดงกระบวนการคิดวิเคราะห์อย่างเป็นระบบทีละขั้นตอนภายในแท็ก <thinking>...</thinking> เสมอ จากนั้นจึงเขียนคำตอบฉบับสมบูรณ์นอกแท็ก </thinking>`);
-      }
-
-      // Build Multi-Turn Contents Payload
-      const contents = messagesHistory
-        .filter(m => !m.isError)
-        .map(msg => {
-          const role = msg.role === 'assistant' ? 'model' : 'user';
-          const parts = [];
-
-          if (role === 'user') {
-            let textPayload = msg.content || '';
-            if (msg.attachments && msg.attachments.length > 0) {
-              msg.attachments.forEach(att => {
-                if (att.type === 'text') {
-                  textPayload += `\n\n--- เนื้อหาไฟล์แนบ: ${att.name} ---\n\`\`\`\n${att.data}\n\`\`\``;
-                } else if (att.type === 'image') {
-                  parts.push({
-                    inlineData: {
-                      mimeType: att.mimeType,
-                      data: att.data
-                    }
-                  });
-                }
-              });
-            }
-            if (textPayload.trim()) {
-              parts.unshift({ text: textPayload });
-            }
-          } else {
-            // Strip <thinking> block from assistant history to keep context clean
-            const cleanModelText = (msg.content || '').replace(/<thinking>[\s\S]*?<\/thinking>/gi, '').trim();
-            parts.push({ text: cleanModelText || msg.content });
-          }
-
-          return { role, parts };
-        });
-
-      const payload = {
-        contents,
-        systemInstruction: {
-          parts: [{ text: systemParts.join('\n\n') }]
-        },
-        generationConfig: {
-          temperature: state.selectedModel === 'opus' ? 0.45 : state.selectedModel === 'haiku' ? 0.35 : 0.65,
-          maxOutputTokens: 8192
-        }
-      };
-
-      const maxRetries = 3;
-      let delay = 1000;
-
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            signal
-          });
-
-          if (!response.ok) {
-            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
-              await new Promise(r => setTimeout(r, delay));
-              delay *= 2;
-              continue;
-            }
-            const errJson = await response.json().catch(() => ({}));
-            throw new Error(errJson?.error?.message || `HTTP Error ${response.status}`);
-          }
-
-          const data = await response.json();
-          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!reply) throw new Error('ไม่ได้รับข้อมูลตอบกลับจาก Gemini API');
-          return reply;
-
-        } catch (err) {
-          if (err.name === 'AbortError') throw err;
-          if (attempt === maxRetries) throw err;
-          await new Promise(r => setTimeout(r, delay));
-          delay *= 2;
-        }
-      }
-    }
-
-    // =========================================================================
-    // 8. SEND, EDIT, REGENERATE & STOP MESSAGE CONTROLS
-    // =========================================================================
-    function autoResizeTextarea(el) {
-      el.style.height = 'auto';
-      el.style.height = Math.min(el.scrollHeight, 192) + 'px';
-    }
-
-    function handleInputKeydown(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
-      }
-    }
-
-    function useSuggestion(text) {
-      const input = document.getElementById('chat-input');
-      input.value = text;
-      autoResizeTextarea(input);
-      sendMessage();
-    }
-
-    async function sendMessage() {
-      if (state.isGenerating) return;
-      const inputEl = document.getElementById('chat-input');
-      const rawText = inputEl.value.trim();
-      const currentAttachments = [...state.attachments];
-
-      if (!rawText && currentAttachments.length === 0) return;
-
-      let currentChat = state.chats.find(c => c.id === state.currentChatId);
-      if (!currentChat) {
-        const titleBase = rawText || `วิเคราะห์ไฟล์ ${currentAttachments[0].name}`;
-        currentChat = {
-          id: 'chat_' + Date.now(),
-          title: titleBase.slice(0, 44) + (titleBase.length > 44 ? '...' : ''),
-          createdAt: Date.now(),
-          messages: []
-        };
-        state.chats.unshift(currentChat);
-        state.currentChatId = currentChat.id;
-      }
-
-      currentChat.messages.push({
-        id: 'msg_' + Date.now(),
-        role: 'user',
-        content: rawText,
-        attachments: currentAttachments
-      });
-
-      inputEl.value = '';
-      inputEl.style.height = 'auto';
-      state.attachments = [];
-      renderAttachmentsStrip();
-      saveChatsToStorage();
-      renderChatHistory();
-      renderCurrentChat(true);
-
-      await executeGeneration(currentChat);
-    }
-
-    async function regenerateLastResponse() {
-      if (state.isGenerating) return;
-      const currentChat = state.chats.find(c => c.id === state.currentChatId);
-      if (!currentChat || currentChat.messages.length === 0) return;
-
-      if (currentChat.messages[currentChat.messages.length - 1].role === 'assistant') {
-        currentChat.messages.pop();
-      }
-
-      renderCurrentChat(true);
-      await executeGeneration(currentChat);
-    }
-
-    function editUserMessage(msgId) {
-      if (state.isGenerating) return;
-      const currentChat = state.chats.find(c => c.id === state.currentChatId);
-      if (!currentChat) return;
-
-      const msgIndex = currentChat.messages.findIndex(m => m.id === msgId);
-      if (msgIndex === -1) return;
-
-      const targetMsg = currentChat.messages[msgIndex];
-      const bubbleEl = document.getElementById(`user-bubble-${msgId}`);
-      if (!bubbleEl) return;
-
-      bubbleEl.innerHTML = `
-        <div class="w-full min-w-[260px] sm:min-w-[400px]">
-          <textarea id="edit-textarea-${msgId}" rows="3" class="w-full rounded-xl bg-claude-cardLight dark:bg-claude-cardDark border border-claude-accent p-2.5 text-sm focus:outline-none leading-relaxed">${escapeHtml(targetMsg.content)}</textarea>
-          <div class="flex justify-end gap-2 mt-2">
-            <button onclick="renderCurrentChat(false)" class="px-3 py-1 rounded-lg text-xs border border-claude-borderLight dark:border-claude-borderDark hover:bg-black/5 dark:hover:bg-white/5 transition">ยกเลิก</button>
-            <button onclick="submitEditedMessage('${msgId}')" class="px-3 py-1 rounded-lg text-xs bg-claude-accent hover:bg-claude-accentHover text-white font-medium transition">บันทึกและส่งใหม่</button>
-          </div>
-        </div>
-      `;
-      const ta = document.getElementById(`edit-textarea-${msgId}`);
-      ta.focus();
-      ta.setSelectionRange(ta.value.length, ta.value.length);
-    }
-
-    async function submitEditedMessage(msgId) {
-      const currentChat = state.chats.find(c => c.id === state.currentChatId);
-      if (!currentChat) return;
-
-      const msgIndex = currentChat.messages.findIndex(m => m.id === msgId);
-      if (msgIndex === -1) return;
-
-      const newText = document.getElementById(`edit-textarea-${msgId}`).value.trim();
-      if (!newText && (!currentChat.messages[msgIndex].attachments || currentChat.messages[msgIndex].attachments.length === 0)) {
-        showToast('กรุณากรอกข้อความก่อนส่ง', 'error');
-        return;
-      }
-
-      // Update message & truncate subsequent turns
-      currentChat.messages[msgIndex].content = newText;
-      currentChat.messages = currentChat.messages.slice(0, msgIndex + 1);
-
-      saveChatsToStorage();
-      renderCurrentChat(true);
-      await executeGeneration(currentChat);
-    }
-
-    function stopGeneration() {
-      if (state.abortController) {
-        state.abortController.abort();
-        state.abortController = null;
-      }
-      state.isGenerating = false;
-      updateComposerGeneratingState(false);
-      renderCurrentChat(false);
-      showToast('หยุดการสร้างคำตอบแล้ว');
-    }
-
-    function updateComposerGeneratingState(generating) {
-      document.getElementById('send-btn').classList.toggle('hidden', generating);
-      document.getElementById('stop-btn').classList.toggle('hidden', !generating);
-    }
-
-    async function executeGeneration(currentChat) {
-      state.isGenerating = true;
-      state.abortController = new AbortController();
-      updateComposerGeneratingState(true);
-
-      try {
-        const replyText = await callGeminiAPI(currentChat.messages, state.abortController.signal);
-        currentChat.messages.push({
-          id: 'msg_' + Date.now(),
-          role: 'assistant',
-          content: replyText,
-          modelName: MODELS[state.selectedModel].name
-        });
-
-        saveChatsToStorage();
-        renderCurrentChat(false, true);
-      } catch (err) {
-        if (err.name === 'AbortError') return;
-        currentChat.messages.push({
-          id: 'err_' + Date.now(),
-          role: 'assistant',
-          content: `เกิดข้อผิดพลาดในการเชื่อมต่อกับ AI: ${err.message}`,
-          isError: true
-        });
-        renderCurrentChat(false);
-        showToast('เชื่อมต่อ AI ไม่สำเร็จ กดลองใหม่ได้ทันที', 'error');
-      } finally {
-        state.isGenerating = false;
-        state.abortController = null;
-        updateComposerGeneratingState(false);
-      }
-    }
-
-    // =========================================================================
-    // 9. MARKDOWN, EXTENDED THINKING & ARTIFACT VERSIONING ENGINE
-    // =========================================================================
-    function configureMarked() {
-      marked.setOptions({ breaks: true, gfm: true });
-    }
-
-    function extractTitleFromCode(code, lang, versionNum) {
-      const titleMatch = code.match(/<title>(.*?)<\/title>/i);
-      if (titleMatch && titleMatch[1].trim()) return titleMatch[1].trim();
-      const map = {
-        html: 'เว็บแอปพลิเคชัน',
-        svg: 'กราฟิกเวกเตอร์ SVG',
-        javascript: 'สคริปต์ JavaScript',
-        js: 'สคริปต์ JavaScript',
-        lua: 'สคริปต์ Roblox Luau',
-        luau: 'สคริปต์ Roblox Luau',
-        python: 'สคริปต์ Python',
-        py: 'สคริปต์ Python',
-        css: 'สไตล์ชีต CSS',
-        json: 'ข้อมูล JSON'
-      };
-      return `${map[lang] || 'โค้ด ' + lang.toUpperCase()} (v${versionNum})`;
-    }
-
-    function renderAssistantContent(rawContent, msgId, autoOpenLatest = false) {
-      const container = document.createElement('div');
-      container.className = 'flex flex-col gap-2';
-
-      // 1. Extract <thinking> block if present
-      let mainMarkdown = rawContent;
-      const thinkingMatch = rawContent.match(/<thinking>([\s\S]*?)<\/thinking>/i);
-      if (thinkingMatch) {
-        const thinkingText = thinkingMatch[1].trim();
-        mainMarkdown = rawContent.replace(/<thinking>[\s\S]*?<\/thinking>/i, '').trim();
-
-        const details = document.createElement('details');
-        details.className = 'mb-2 rounded-2xl bg-claude-bgLight dark:bg-claude-bgDark border border-claude-borderLight dark:border-claude-borderDark overflow-hidden group';
-        details.innerHTML = `
-          <summary class="px-3.5 py-2.5 text-xs font-medium text-claude-mutedLight dark:text-claude-mutedDark hover:text-claude-textLight dark:hover:text-claude-textDark cursor-pointer flex items-center justify-between select-none">
-            <span class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-claude-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
-              <span>กระบวนการคิดวิเคราะห์เชิงลึก (Extended Thinking)</span>
-            </span>
-            <span class="text-[11px] opacity-75">คลิกเพื่อดู/ซ่อน</span>
-          </summary>
-          <div class="px-4 py-3 border-t border-claude-borderLight/60 dark:border-claude-borderDark/60 text-xs text-claude-mutedLight dark:text-claude-mutedDark whitespace-pre-wrap leading-relaxed font-sans">
-            ${escapeHtml(thinkingText)}
-          </div>
-        `;
-        container.appendChild(details);
-      }
-
-      // 2. Detect & Extract Substantial Code Blocks as Versioned Artifacts
-      const supportedArtifactLangs = ['html', 'htm', 'svg', 'javascript', 'js', 'css', 'lua', 'luau', 'python', 'py', 'json', 'typescript', 'ts'];
-      let blockIdx = 0;
-      const newlyAddedArtifactIds = [];
-
-      const processedMd = mainMarkdown.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (full, rawLang, rawCode) => {
-        const lang = (rawLang || 'text').toLowerCase();
-        const code = rawCode.trim();
-        const lines = code.split('\n').length;
-        const isHtmlOrSvg = ['html', 'htm', 'svg'].includes(lang) || code.startsWith('<!DOCTYPE html') || code.startsWith('<html') || code.startsWith('<svg');
-        const isArtifact = isHtmlOrSvg || (supportedArtifactLangs.includes(lang) && lines >= 8);
-
-        if (isArtifact) {
-          blockIdx++;
-          const versionNum = state.artifacts.length + 1;
-          const artId = `${msgId}_v${versionNum}_${blockIdx}`;
-          const normalizedLang = isHtmlOrSvg ? (lang === 'svg' ? 'svg' : 'html') : lang;
-          const title = extractTitleFromCode(code, normalizedLang, versionNum);
-
-          state.artifacts.push({
-            id: artId,
-            version: versionNum,
-            title,
-            lang: normalizedLang,
-            code,
-            isRenderable: isHtmlOrSvg
-          });
-          newlyAddedArtifactIds.push(artId);
-
-          return `\n\n<div class="artifact-card-slot" data-art-id="${artId}" data-title="${escapeHtml(title)}" data-lang="${escapeHtml(normalizedLang)}" data-ver="${versionNum}"></div>\n\n`;
-        }
-        return full;
-      });
-
-      const rawHtml = marked.parse(processedMd);
-      const safeHtml = DOMPurify.sanitize(rawHtml, {
-        ADD_ATTR: ['data-art-id', 'data-title', 'data-lang', 'data-ver']
-      });
-
-      const mdWrapper = document.createElement('div');
-      mdWrapper.className = 'markdown-body';
-      mdWrapper.innerHTML = safeHtml;
-
-      // Hydrate Interactive Artifact Cards
-      mdWrapper.querySelectorAll('.artifact-card-slot').forEach(slot => {
-        const artId = slot.dataset.artId;
-        const title = slot.dataset.title;
-        const lang = slot.dataset.lang.toUpperCase();
-        const ver = slot.dataset.ver;
-
-        const card = document.createElement('div');
-        card.className = 'my-3 p-3.5 rounded-2xl bg-claude-bgLight dark:bg-claude-bgDark border border-claude-borderLight dark:border-claude-borderDark hover:border-claude-accent transition flex items-center justify-between gap-3 cursor-pointer shadow-2xs group';
-        card.onclick = () => openArtifact(artId, true);
-        card.innerHTML = `
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-claude-accent/15 text-claude-accent flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="font-semibold text-sm truncate group-hover:text-claude-accent transition-colors">${escapeHtml(title)}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-claude-accent/15 text-claude-accent font-mono font-semibold shrink-0">v${ver}</span>
-              </div>
-              <div class="text-xs text-claude-mutedLight dark:text-claude-mutedDark mt-0.5">คลิกเพื่อเปิดดูตัวอย่างและโค้ด (${escapeHtml(lang)})</div>
-            </div>
-          </div>
-          <span class="px-3 py-1.5 rounded-xl bg-claude-cardLight dark:bg-claude-cardDark border border-claude-borderLight dark:border-claude-borderDark text-xs font-medium shrink-0 group-hover:bg-claude-accent group-hover:text-white group-hover:border-claude-accent transition">
-            เปิดดูผลงาน
-          </span>
-        `;
-        slot.replaceWith(card);
-      });
-
-      // Add One-Click Copy Headers to Inline Code Blocks
-      mdWrapper.querySelectorAll('pre').forEach(pre => {
-        const codeEl = pre.querySelector('code');
-        if (!codeEl) return;
-        const codeText = codeEl.textContent;
-        const langClass = Array.from(codeEl.classList).find(c => c.startsWith('language-'));
-        const langLabel = langClass ? langClass.replace('language-', '') : 'code';
-
-        if (window.hljs) hljs.highlightElement(codeEl);
-
-        const box = document.createElement('div');
-        box.className = 'my-3 rounded-xl overflow-hidden border border-claude-borderLight dark:border-claude-borderDark';
-
-        const bar = document.createElement('div');
-        bar.className = 'px-3.5 py-1.5 bg-[#252421] text-[#B8B4AA] text-xs flex items-center justify-between font-mono';
-        bar.innerHTML = `<span>${escapeHtml(langLabel)}</span>`;
-
-        const copyBtn = document.createElement('button');
-        copyBtn.className = 'hover:text-white transition px-2 py-0.5 rounded';
-        copyBtn.textContent = 'คัดลอก';
-        copyBtn.onclick = () => {
-          copyTextToClipboard(codeText);
-          copyBtn.textContent = 'คัดลอกแล้ว ✓';
-          copyBtn.classList.add('text-emerald-400');
-          setTimeout(() => {
-            copyBtn.textContent = 'คัดลอก';
-            copyBtn.classList.remove('text-emerald-400');
-          }, 1800);
-        };
-
-        bar.appendChild(copyBtn);
-        pre.parentNode.insertBefore(box, pre);
-        box.appendChild(bar);
-        box.appendChild(pre);
-      });
-
-      container.appendChild(mdWrapper);
-
-      if (autoOpenLatest && newlyAddedArtifactIds.length > 0) {
-        openArtifact(newlyAddedArtifactIds[newlyAddedArtifactIds.length - 1], true);
-      }
-
-      return container;
-    }
-
-    // =========================================================================
-    // 10. RENDER CHAT MESSAGES
-    // =========================================================================
-    function renderCurrentChat(isTyping = false, autoOpenLatestArtifact = false) {
-      updateHeaderTitle();
-      const welcomeEl = document.getElementById('welcome-screen');
-      const listEl = document.getElementById('messages-list');
-      const scrollArea = document.getElementById('messages-scroll-area');
-
-      const currentChat = state.chats.find(c => c.id === state.currentChatId);
-
-      if (!currentChat || currentChat.messages.length === 0) {
-        welcomeEl.classList.remove('hidden');
-        listEl.classList.add('hidden');
-        listEl.innerHTML = '';
-        updateArtifactCountBadge();
-        return;
-      }
-
-      welcomeEl.classList.add('hidden');
-      listEl.classList.remove('hidden');
-      listEl.classList.add('flex');
-      listEl.innerHTML = '';
-
-      // Rebuild artifact version list from current chat turns
-      state.artifacts = [];
-
-      currentChat.messages.forEach((msg, idx) => {
-        const isLastAssistant = idx === currentChat.messages.length - 1 && msg.role === 'assistant';
-
-        if (msg.role === 'user') {
-          const userRow = document.createElement('div');
-          userRow.className = 'flex justify-end group';
-
-          const attsHtml = (msg.attachments || []).map(att => {
-            if (att.type === 'image') {
-              return `<img src="${att.previewUrl}" alt="${escapeHtml(att.name)}" class="max-h-48 rounded-xl mb-2 border border-black/10 dark:border-white/10 object-contain" />`;
-            }
-            return `
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 mb-2 mr-1.5 rounded-lg bg-black/5 dark:bg-white/10 text-xs font-medium">
-                <svg class="w-3.5 h-3.5 text-claude-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                ${escapeHtml(att.name)}
-              </div>
-            `;
-          }).join('');
-
-          userRow.innerHTML = `
-            <div class="flex flex-col items-end max-w-[85%] sm:max-w-[78%]">
-              <div id="user-bubble-${msg.id}" class="rounded-2xl rounded-tr-sm px-4 py-3 bg-[#EAE6DC] dark:bg-[#312F2B] text-claude-textLight dark:text-claude-textDark shadow-2xs">
-                ${attsHtml}
-                ${msg.content ? `<div class="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">${escapeHtml(msg.content)}</div>` : ''}
-              </div>
-              <button onclick="editUserMessage('${msg.id}')" class="opacity-0 group-hover:opacity-100 mt-1 px-2 py-0.5 rounded-lg text-[11px] text-claude-mutedLight dark:text-claude-mutedDark hover:text-claude-textLight dark:hover:text-claude-textDark hover:bg-black/5 dark:hover:bg-white/5 transition flex items-center gap-1">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                <span>แก้ไขข้อความ</span>
-              </button>
-            </div>
-          `;
-          listEl.appendChild(userRow);
-        } else {
-          const aiRow = document.createElement('div');
-          aiRow.className = 'flex items-start gap-3 sm:gap-4';
-
-          const avatar = document.createElement('div');
-          avatar.className = 'w-7 h-7 rounded-lg bg-claude-accent/15 text-claude-accent flex items-center justify-center shrink-0 mt-1';
-          avatar.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.3 8.6L21.5 6.5L16.2 12L21.5 17.5L14.3 15.4L12 23L9.7 15.4L2.5 17.5L7.8 12L2.5 6.5L9.7 8.6L12 1Z"/></svg>`;
-
-          const bodyCol = document.createElement('div');
-          bodyCol.className = 'flex-1 min-w-0';
-
-          if (msg.isError) {
-            bodyCol.innerHTML = `
-              <div class="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <span>${escapeHtml(msg.content)}</span>
-                <button onclick="regenerateLastResponse()" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-medium shrink-0 transition">
-                  ลองส่งใหม่อีกครั้ง
-                </button>
-              </div>
-            `;
-          } else {
-            const rendered = renderAssistantContent(msg.content, msg.id, autoOpenLatestArtifact && isLastAssistant);
-            bodyCol.appendChild(rendered);
-
-            const actionBar = document.createElement('div');
-            actionBar.className = 'flex items-center gap-2 mt-2.5 pt-1 text-xs text-claude-mutedLight dark:text-claude-mutedDark';
-
-            const copyBtn = document.createElement('button');
-            copyBtn.className = 'flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 hover:text-claude-textLight dark:hover:text-claude-textDark transition';
-            copyBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg><span>คัดลอกคำตอบ</span>`;
-            copyBtn.onclick = () => {
-              copyTextToClipboard(msg.content);
-              showToast('คัดลอกคำตอบแล้ว');
-            };
-            actionBar.appendChild(copyBtn);
-
-            if (isLastAssistant) {
-              const regenBtn = document.createElement('button');
-              regenBtn.className = 'flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 hover:text-claude-textLight dark:hover:text-claude-textDark transition';
-              regenBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg><span>สร้างคำตอบใหม่</span>`;
-              regenBtn.onclick = regenerateLastResponse;
-              actionBar.appendChild(regenBtn);
-            }
-
-            bodyCol.appendChild(actionBar);
-          }
-
-          aiRow.appendChild(avatar);
-          aiRow.appendChild(bodyCol);
-          listEl.appendChild(aiRow);
-        }
-      });
-
-      if (isTyping) {
-        const typingRow = document.createElement('div');
-        typingRow.className = 'flex items-center gap-3.5 py-2';
-        typingRow.innerHTML = `
-          <div class="w-7 h-7 rounded-lg bg-claude-accent/15 text-claude-accent flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4 animate-claude-spin" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.3 8.6L21.5 6.5L16.2 12L21.5 17.5L14.3 15.4L12 23L9.7 15.4L2.5 17.5L7.8 12L2.5 6.5L9.7 8.6L12 1Z"/></svg>
-          </div>
-          <span class="text-sm text-claude-mutedLight dark:text-claude-mutedDark font-serif italic">
-            ${state.extendedThinking ? 'Claude กำลังคิดวิเคราะห์เชิงลึกและเรียบเรียงคำตอบ...' : 'Claude กำลังสร้างคำตอบตามคำสั่งของคุณ...'}
-          </span>
-        `;
-        listEl.appendChild(typingRow);
-      }
-
-      updateArtifactCountBadge();
-      scrollArea.scrollTop = scrollArea.scrollHeight;
-    }
-
-    // =========================================================================
-    // 11. ARTIFACTS PANEL (PREVIEW + CODE + VERSION HISTORY + VIEWPORT)
-    // =========================================================================
-    function updateArtifactCountBadge() {
-      const badge = document.getElementById('artifact-count-badge');
-      if (state.artifacts.length > 0) {
-        badge.textContent = state.artifacts.length;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    function toggleArtifactPanel(forceState) {
-      const panel = document.getElementById('artifact-panel');
-      const next = typeof forceState === 'boolean' ? forceState : !state.isArtifactOpen;
-      state.isArtifactOpen = next;
-
-      if (next) {
-        panel.classList.remove('hidden');
-        panel.classList.add('flex');
-        if (!state.activeArtifactId && state.artifacts.length > 0) {
-          state.activeArtifactId = state.artifacts[state.artifacts.length - 1].id;
-        }
-        renderArtifactPanel();
-      } else {
-        panel.classList.add('hidden');
-        panel.classList.remove('flex');
-      }
-    }
-
-    function openArtifact(artId, openPanel = true) {
-      state.activeArtifactId = artId;
-      const art = state.artifacts.find(a => a.id === artId);
-      if (art) {
-        state.artifactTab = art.isRenderable ? 'preview' : 'code';
-      }
-      if (openPanel) toggleArtifactPanel(true);
-      else renderArtifactPanel();
-    }
-
-    function selectArtifactVersion(artId) {
-      openArtifact(artId, false);
-    }
-
-    function switchArtifactTab(tab) {
-      state.artifactTab = tab;
-      renderArtifactPanel();
-    }
-
-    function toggleArtifactViewport() {
-      state.artifactViewport = state.artifactViewport === 'desktop' ? 'mobile' : 'desktop';
-      const isMobile = state.artifactViewport === 'mobile';
-      document.getElementById('viewport-icon-desktop').classList.toggle('hidden', isMobile);
-      document.getElementById('viewport-icon-mobile').classList.toggle('hidden', !isMobile);
-
-      const iframe = document.getElementById('artifact-iframe');
-      if (isMobile) {
-        iframe.style.width = '390px';
-        iframe.style.height = '92%';
-        iframe.style.borderRadius = '24px';
-        iframe.style.boxShadow = '0 20px 45px rgba(0,0,0,0.22)';
-      } else {
-        iframe.style.width = '100%';
-        iframe.style.height = '100%';
-        iframe.style.borderRadius = '0';
-        iframe.style.boxShadow = 'none';
-      }
-    }
-
-    function refreshArtifactPreview() {
-      const iframe = document.getElementById('artifact-iframe');
-      if (iframe && iframe.srcdoc) {
-        const current = iframe.srcdoc;
-        iframe.srcdoc = '';
-        setTimeout(() => { iframe.srcdoc = current; }, 30);
-        showToast('รีเฟรชตัวอย่างแล้ว');
-      }
-    }
-
-    function renderArtifactPanel() {
-      const emptyEl = document.getElementById('artifact-empty');
-      const iframeWrapper = document.getElementById('artifact-iframe-wrapper');
-      const iframeEl = document.getElementById('artifact-iframe');
-      const codeViewEl = document.getElementById('artifact-code-view');
-      const codeTableEl = document.getElementById('artifact-code-table');
-      const titleEl = document.getElementById('artifact-title');
-      const subEl = document.getElementById('artifact-subtitle');
-      const verSelect = document.getElementById('artifact-version-select');
-
-      const previewBtn = document.getElementById('tab-preview-btn');
-      const codeBtn = document.getElementById('tab-code-btn');
-
-      // Populate version dropdown
-      if (state.artifacts.length > 0) {
-        verSelect.classList.remove('hidden');
-        verSelect.innerHTML = state.artifacts.map(a =>
-          `<option value="${a.id}" ${a.id === state.activeArtifactId ? 'selected' : ''}>v${a.version}</option>`
-        ).join('');
-      } else {
-        verSelect.classList.add('hidden');
-      }
-
-      const art = state.artifacts.find(a => a.id === state.activeArtifactId);
-
-      if (!art) {
-        titleEl.textContent = 'ไม่มีผลงานที่เลือก';
-        subEl.textContent = 'HTML / โค้ดตัวอย่าง';
-        emptyEl.classList.remove('hidden');
-        iframeWrapper.classList.add('hidden');
-        codeViewEl.classList.add('hidden');
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      titleEl.textContent = art.title;
-      subEl.textContent = `${art.lang.toUpperCase()} • ${art.code.split('\n').length} บรรทัด`;
-
-      if (state.artifactTab === 'preview') {
-        previewBtn.className = 'px-2.5 py-1 rounded-lg bg-claude-cardLight dark:bg-claude-cardDark shadow-2xs transition';
-        codeBtn.className = 'px-2.5 py-1 rounded-lg text-claude-mutedLight dark:text-claude-mutedDark transition';
-
-        codeViewEl.classList.add('hidden');
-        iframeWrapper.classList.remove('hidden');
-
-        if (art.lang === 'svg') {
-          iframeEl.srcdoc = `<!DOCTYPE html><html><body style="margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#FAF9F5;">${art.code}</body></html>`;
-        } else if (art.isRenderable) {
-          iframeEl.srcdoc = art.code;
-        } else {
-          iframeEl.srcdoc = `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:2rem;color:#444;background:#FAF9F5;"><h3>ไฟล์ภาษา ${escapeHtml(art.lang.toUpperCase())} พร้อมใช้งาน</h3><p>กดสลับไปที่แท็บ <b>"โค้ด"</b> ด้านบนเพื่อดูซอร์สโค้ดฉบับสมบูรณ์ หรือกดปุ่ม <b>ดาวน์โหลด</b> เพื่อบันทึกไฟล์</p></body></html>`;
-        }
-      } else {
-        codeBtn.className = 'px-2.5 py-1 rounded-lg bg-claude-cardLight dark:bg-claude-cardDark shadow-2xs transition';
-        previewBtn.className = 'px-2.5 py-1 rounded-lg text-claude-mutedLight dark:text-claude-mutedDark transition';
-
-        iframeWrapper.classList.add('hidden');
-        codeViewEl.classList.remove('hidden');
-
-        // Render code with line numbers
-        const lines = art.code.split('\n');
-        codeTableEl.innerHTML = lines.map((line, idx) =>
-          `<tr><td class="code-line-num">${idx + 1}</td><td class="code-line-text">${escapeHtml(line)}</td></tr>`
-        ).join('');
-      }
-    }
-
-    function copyArtifactCode() {
-      const art = state.artifacts.find(a => a.id === state.activeArtifactId);
-      if (!art) return;
-      copyTextToClipboard(art.code);
-      showToast('คัดลอกโค้ดจาก Artifact เรียบร้อยแล้ว');
-    }
-
-    function downloadArtifactFile() {
-      const art = state.artifacts.find(a => a.id === state.activeArtifactId);
-      if (!art) return;
-
-      const extMap = { html: 'html', svg: 'svg', javascript: 'js', js: 'js', typescript: 'ts', ts: 'ts', python: 'py', py: 'py', lua: 'lua', luau: 'lua', css: 'css', json: 'json' };
-      const ext = extMap[art.lang] || 'txt';
-      const cleanName = art.title.replace(/[^a-zA-Z0-9ก-๙_-]/g, '_') || 'artifact';
-
-      const blob = new Blob([art.code], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${cleanName}.${ext}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`ดาวน์โหลดไฟล์ ${cleanName}.${ext} สำเร็จ`);
-    }
-
-    function openArtifactNewWindow() {
-      const art = state.artifacts.find(a => a.id === state.activeArtifactId);
-      if (!art) return;
-      const htmlContent = art.isRenderable
-        ? art.code
-        : `<pre style="font-family:monospace;padding:1.5rem;">${escapeHtml(art.code)}</pre>`;
-      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      window.open(url, '_blank');
-    }
-
-    // =========================================================================
-    // 12. UTILITIES
-    // =========================================================================
-    function copyTextToClipboard(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      toast.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg border backdrop-blur-md transition-all ${
-        type === 'error'
-          ? 'bg-red-950/95 text-red-100 border-red-800'
-          : 'bg-claude-cardLight/95 dark:bg-claude-cardDark/95 text-claude-textLight dark:text-claude-textDark border-claude-borderLight dark:border-claude-borderDark'
-      }`;
-      toast.textContent = message;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
-        setTimeout(() => toast.remove(), 280);
-      }, 2600);
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-  </script>
+  }else{
+    const blob=new Blob([data],{type:'text/plain'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=name+'.txt';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+});
+</script>
 </body>
 </html>
-```
